@@ -230,7 +230,15 @@ supabase link --project-ref your-project-ref
 supabase db push
 ```
 
-The baseline migration creates `profiles`, `conversations` and `messages`, the signup profile trigger and the ownership RLS policies. Later migrations add the knowledge tables, `pgvector`, catalogue, guidance sessions and refresh-failure fields. Enable the `vector` extension (the migration does this in the `extensions` schema).
+The baseline migration creates `profiles`, `conversations` and `messages`, the signup profile trigger and the ownership RLS policies. Later migrations add the knowledge tables, the atomic admin write RPCs, `pgvector`, catalogue, guidance sessions and refresh-failure fields. The `vector` extension is enabled in the `extensions` schema; `pgcrypto` must also be available there for original guide import.
+
+Before applying migrations to a real project, you can validate the full migration chain on a local disposable PostgreSQL database:
+
+```bash
+npm run validate:migrations
+```
+
+This script runs in memory through PGlite with the `vector` and `pgcrypto` extensions. It creates a minimal Supabase-like base (the `auth` schema, `auth.uid()`, roles and the `extensions` schema), applies every migration in filename order, re-runs the baseline, and checks the main RLS policies, constraints, RPCs, guide import, embeddings, vector search and chat message ordering. It uses no hosted database, network or paid service. Because PGlite has one connection, the dblink concurrency checks are not part of this script.
 
 To make an account an administrator, register normally, then set its role from a trusted server/SQL session:
 
@@ -329,6 +337,9 @@ npm run test:kb-chat
 npm run test:kb-ingest
 npm run test:kb-admin
 npm run test:kb-embed
+
+# Migration validation on an isolated in-memory PostgreSQL database
+npm run validate:migrations
 
 # Production frontend build
 npm run build
