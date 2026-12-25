@@ -1,0 +1,190 @@
+{
+  "source": "BIS SmartAssist Original Guides",
+  "notes": "Original educational summaries written by BIS SmartAssist. They are not official BIS content and do not copy BIS text. Each guide links to an official BIS reference page. Check the linked page for current requirements, fees, and product lists.",
+  "guides": [
+    {
+      "slug": "introduction-to-bis",
+      "title": "Introduction to BIS",
+      "reference_url": "https://www.bis.gov.in/the-bureau/about-bis/",
+      "sections": [
+        {
+          "heading": "What BIS is",
+          "content": "The Bureau of Indian Standards (BIS) is the National Standards Body of India. It works under the BIS Act, 2016. Its predecessor, the Indian Standards Institution (ISI), was set up in 1947 and later became BIS. BIS works on standardization, marking, and quality certification of goods. These activities support safe and reliable quality goods, consumer protection, and fair trade. This guide is an original BIS SmartAssist summary. It is not an official BIS publication. For the current official description, open the linked About BIS page."
+        },
+        {
+          "heading": "Main activities of BIS",
+          "content": "BIS works on Indian Standards formulation and review. It runs the Product Certification Scheme (the ISI mark licence system), the Compulsory Registration Scheme for notified electronics and IT goods, the Foreign Manufacturers Certification Scheme, the Hallmarking Scheme, and laboratory services. It also carries out laboratory recognition, sale of Indian Standards, consumer affairs work, promotional work, training, and information services. The exact scope of each scheme is set by the current BIS rules and government orders."
+        },
+        {
+          "heading": "How BIS is organized",
+          "content": "BIS has its headquarters in New Delhi. It has regional offices in Kolkata, Chennai, Mumbai, Chandigarh, and Delhi, and branch offices in many other cities. The offices support certification work and connect with industry, state governments, technical institutions, and consumer organizations. The official website publishes the current office directory and contact details."
+        },
+        {
+          "heading": "How to use this guide",
+          "content": "Use this guide as a starting point to understand who BIS is and what it does. Requirements, forms, fees, and procedures can change. Always check the official BIS website or contact the concerned BIS office before you act. BIS SmartAssist does not issue BIS licences or registrations."
+        }
+      ]
+    },
+    {
+      "slug": "product-certification",
+      "title": "Product Certification",
+      "reference_url": "https://www.bis.gov.in/product-certification/product-certification-overview/",
+      "sections": [
+        {
+          "heading": "What product certification is",
+          "content": "Product certification is a conformity assessment process. BIS checks that a product meets the relevant Indian Standard and that the manufacturer can keep producing conforming goods. When the requirements are met, BIS may grant a licence to use the BIS Standard Mark, commonly called the ISI mark. This guide is an original BIS SmartAssist summary, not official BIS text."
+        },
+        {
+          "heading": "Voluntary and compulsory certification",
+          "content": "BIS product certification is generally voluntary. However, the Central Government can require compliance with an Indian Standard for certain products for reasons such as public interest, protection of human, animal, or plant health, safety of the environment, prevention of unfair trade practices, or national security. Such mandatory requirements are issued through Quality Control Orders (QCOs). For those products, the use of the Standard Mark under a BIS licence or a Certificate of Conformity can be required. Check the current QCO and product list on the official BIS website."
+        },
+        {
+          "heading": "Typical route to certification",
+          "content": "A manufacturer usually starts by identifying the applicable Indian Standard and the certification scheme. The product is tested in a BIS laboratory or a BIS recognized or empanelled laboratory as applicable. BIS reviews the application and may inspect the factory and its quality control arrangements. If BIS is satisfied, it grants the licence or certificate. After grant, BIS carries out surveillance and the licence holder must follow the conditions for use of the Standard Mark. Detailed steps and forms are on the official Product Certification Process page."
+        },
+        {
+          "heading": "Other certification schemes",
+          "content": "BIS also operates other conformity assessment arrangements, including the Foreign Manufacturers Certification Scheme for overseas manufacturers and schemes for certificates of conformity. Each scheme has its own scope, eligibility, and process. This guide does not list fees, timelines, or product-specific requirements. Use the official BIS pages and contact the concerned branch office for current details."
+        }
+      ]
+    },
+    {
+      "slug": "isi-mark",
+      "title": "ISI Mark (BIS Standard Mark)",
+      "reference_url": "https://www.bis.gov.in/product-certification/product-certification-process/",
+      "sections": [
+        {
+          "heading": "What the ISI mark means",
+          "content": "The ISI mark is the BIS Standard Mark used on products covered by the BIS product certification scheme. The name ISI comes from the Indian Standards Institution, which was established in 1947 and later became BIS. The mark shows that the product is covered by a BIS licence and is expected to conform to the relevant Indian Standard. This is an original BIS SmartAssist guide, not official BIS text."
+        },
+        {
+          "heading": "A licence, not a one-time certificate",
+          "content": "Use of the ISI mark normally requires a licence granted by BIS to a manufacturer. BIS reviews the application, test results, and manufacturing arrangements before granting a licence. The licence is tied to the product and the manufacturing location or arrangements approved by BIS. The licence holder must keep the quality control system in place and follow the scheme rules. BIS can carry out surveillance, and a licence can be subject to conditions, suspension, cancellation, or renewal as per BIS rules."
+        },
+        {
+          "heading": "Applying for an ISI mark licence",
+          "content": "The exact application route depends on the product and the applicable certification scheme. In general, the manufacturer identifies the relevant Indian Standard, gets the product tested at a BIS or BIS recognized laboratory, and applies through the official BIS online system. BIS may inspect the factory before grant. The official Product Certification Process page publishes the scheme rules, guidelines, forms, and online application links. Fees and timelines are not stated in this guide because they must be checked from official sources."
+        },
+        {
+          "heading": "Correct use and misuse",
+          "content": "The ISI mark should be used only for products and locations covered by a valid BIS licence, and according to the conditions of that licence. Misuse of the BIS Standard Mark, including false claims of conformity, can be reported to BIS. Consumers can also report quality problems with certified products. See the official BIS consumer complaint pages for the current reporting channels."
+        }
+      ]
+    },
+    {
+      "slug": "hallmarking",
+      "title": "Hallmarking",
+      "reference_url": "https://www.bis.gov.in/hallmarking-overview/",
+      "sections": [
+        {
+          "heading": "What hallmarking is",
+          "content": "Hallmarking is a process that checks and records how much precious metal an article contains. It results in an official mark, called a hallmark, that shows the purity or fineness of the article. In India, BIS operates the Hallmarking Scheme for gold and silver jewellery and artefacts. The scheme helps protect consumers from adulteration and supports honest trade. This guide is an original BIS SmartAssist summary, not official BIS text."
+        },
+        {
+          "heading": "Hallmarking centres",
+          "content": "Hallmarking is carried out at Assaying and Hallmarking Centres (AHCs) recognised by BIS. These centres test the precious metal content and apply the hallmark. BIS publishes guidelines and a list of recognised centres on its website. A consumer can ask a recognised centre to test jewellery and can request an assay report. Charges and availability are set by the centre and official BIS guidelines, so check the current list before you visit."
+        },
+        {
+          "heading": "Jewellers and registration",
+          "content": "Jewellers who sell hallmarked gold or silver jewellery and artefacts can register with BIS through the online portal. BIS publishes the list of licensed jewellers and the current registration procedure. The rules for mandatory hallmarking and any exemptions are set by government orders and BIS regulations. Do not rely on a verbal claim alone. Check the official Hallmarking Overview and jeweller registration pages for current requirements."
+        },
+        {
+          "heading": "Consumer protection",
+          "content": "If you buy hallmarked jewellery, keep the invoice and check the hallmarking details on the article. If you suspect that a hallmarked article does not match its declared purity, you can use the BIS complaint channels. BIS consumer protection pages explain how to request testing and how to file a complaint. This guide does not state fees, penalties, or purity rules because those details must come from the official BIS pages and current regulations."
+        }
+      ]
+    },
+    {
+      "slug": "compulsory-registration-scheme",
+      "title": "Compulsory Registration Scheme (CRS)",
+      "reference_url": "https://www.bis.gov.in/product-certification/products-under-compulsory-certification/scheme-ii-registration-scheme/",
+      "sections": [
+        {
+          "heading": "What CRS is",
+          "content": "The Compulsory Registration Scheme (CRS) is a BIS registration scheme for notified electronics and information technology goods. It is also called Scheme II (Registration Scheme). The Ministry of Electronics and Information Technology (MeitY) notifies the electronics and IT product categories covered, and other ministries can notify other product categories under compulsory registration orders. Manufacturers must register with BIS after meeting the requirements. In CRS, the manufacturer declares that the product conforms to the applicable Indian Standard, supported by testing. This is an original BIS SmartAssist summary, not official BIS text."
+        },
+        {
+          "heading": "How registration works",
+          "content": "For a covered product, the manufacturer arranges testing at a BIS recognized laboratory for the applicable Indian Standard. The test report and application are submitted through the official CRS process. BIS reviews the submission and, when satisfied, grants registration. A registered manufacturer must keep the product in conformity and follow the conditions of the scheme. BIS publishes the list of notified products, amendments, and registered manufacturers on its official pages."
+        },
+        {
+          "heading": "CRS and the ISI mark licence",
+          "content": "CRS is different from the ISI mark product certification licence. CRS is a registration scheme based on self-declaration of conformity supported by testing for notified electronics and IT goods. Product certification is a licence scheme for use of the ISI mark on products covered by that scheme. Some products or categories can have different routes under government orders. Always check the current notification or Quality Control Order for your product before you apply."
+        },
+        {
+          "heading": "Where to check current details",
+          "content": "The list of covered products, standards, testing laboratories, and registration steps can change. The official BIS Scheme II page and the CRS portal (crsbis.in) publish the current orders, amendments, and application procedure. This guide does not list fees, timelines, or specific product standards. Use the official pages or contact the BIS CRS helpdesk for current information."
+        }
+      ]
+    },
+    {
+      "slug": "consumer-complaints",
+      "title": "Consumer Complaints",
+      "reference_url": "https://www.bis.gov.in/consumer-overview/consumer-protection/",
+      "sections": [
+        {
+          "heading": "What you can complain about",
+          "content": "BIS accepts complaints about the quality of BIS certified products, including products under the Compulsory Registration Scheme and hallmarked articles where applicable. BIS also handles complaints about misuse of the BIS Standard Mark, violation of a Quality Control Order, misleading claims of conformity to an Indian Standard, and issues with services provided by BIS. This guide is an original BIS SmartAssist summary, not official BIS text."
+        },
+        {
+          "heading": "How to file a complaint",
+          "content": "BIS lists several complaint channels: the BIS Standard Promotion Portal on the eBIS website at www.manakonline.in, the BIS CARE mobile application, the Public Grievance Officer at a regional or branch office, the email complaints@bis.gov.in, and the Head of the Complaints Management & Enforcement Department (CMED) at BIS headquarters. The official Consumer Protection page publishes the current links and contact details. Choose the channel that matches your complaint and keep a copy of what you send."
+        },
+        {
+          "heading": "Information to keep ready",
+          "content": "For a product quality complaint, note the product name, type, size, grade or variety, the source and date of purchase, the batch number, the licence or registration number if shown, and whether the Standard Mark is present. Keep the cash memo if you have it. Keep the product and its packaging safe until an inspecting officer visits if needed. For misuse or misleading claims, provide the seller's or manufacturer's address, photographs, and copies of advertisements or labels."
+        },
+        {
+          "heading": "What BIS does with complaints",
+          "content": "The Complaints Management & Enforcement Department (CMED) at BIS headquarters works with Public Grievance Officers in regional and branch offices to handle complaints and grievances. BIS may inspect premises, test samples, or take enforcement action under the law. This guide does not promise any outcome or timeline. For the current process and contact details, open the official Consumer Protection page."
+        }
+      ]
+    },
+    {
+      "slug": "testing-and-laboratory-services",
+      "title": "Testing and Laboratory Services",
+      "reference_url": "https://www.bis.gov.in/laboratorys/laboratory-services-overview/",
+      "sections": [
+        {
+          "heading": "Why testing matters",
+          "content": "BIS conformity assessment schemes depend on product testing against the relevant Indian Standard. Testing checks whether a product meets the standard's requirements. It also supports regular surveillance of certified products and registered manufacturers. This guide is an original BIS SmartAssist summary, not official BIS text."
+        },
+        {
+          "heading": "BIS laboratories and recognised laboratories",
+          "content": "BIS operates its own network of laboratories and also uses BIS recognized and empanelled laboratories for testing under its schemes. Test facilities and testing charges are published through the BIS laboratory information system. The official Laboratory Services pages provide links to BIS laboratory-wise test facilities, recognised laboratory-wise facilities, and Indian Standard-wise test facilities. Always confirm that the laboratory is accepted for the specific standard and scheme before you pay for tests."
+        },
+        {
+          "heading": "Laboratory Recognition Scheme",
+          "content": "BIS also runs a Laboratory Recognition Scheme for laboratories that meet the scheme requirements. The scheme documents, forms, and amendments are published on the official BIS website. Recognition is separate from product certification and from laboratory accreditation by other bodies. A laboratory should check the current scheme documents and contact BIS before applying."
+        },
+        {
+          "heading": "Finding a laboratory",
+          "content": "Use the official BIS laboratory information system and the lists of recognised and empanelled laboratories to find a suitable lab for your product or standard. The Laboratory Policy and Planning Department and Laboratory Recognition and Management Department at BIS handle laboratory queries. This guide does not list laboratories, charges, or timelines because those details change and must be checked from official BIS sources."
+        }
+      ]
+    },
+    {
+      "slug": "indian-standards",
+      "title": "Indian Standards",
+      "reference_url": "https://www.bis.gov.in/standards/standard-formulation/",
+      "sections": [
+        {
+          "heading": "What Indian Standards are",
+          "content": "Indian Standards are technical documents published by BIS. They set out requirements, test methods, or guidance for products, processes, systems, or services. They help bring consistency, safety, and quality across industry and trade. Indian Standards are prepared by technical committees made up of experts and stakeholders. This guide is an original BIS SmartAssist summary, not official BIS text."
+        },
+        {
+          "heading": "How standards are formulated",
+          "content": "The standards formulation process generally starts with a proposal or a recognised need. The concerned technical committee prepares a draft with inputs from producers, consumers, scientists, and other stakeholders. Drafts can be circulated for comments, and the committee reviews the comments before final approval. After approval, BIS publishes the standard as an Indian Standard. Standards are also reviewed and revised over time to keep them current. The official BIS standards pages describe the current process and stages."
+        },
+        {
+          "heading": "Finding and reading standards",
+          "content": "Published Indian Standards can be searched on the BIS standards portal. BIS provides access to Indian Standards and details such as amendments and related documents through its official portals. Access conditions can differ by standard, so check the official standards portal for current availability, price, and version. The Standards Formulation Manual published by BIS describes the current formulation process in detail."
+        },
+        {
+          "heading": "Copyright and permission",
+          "content": "Indian Standards are protected by copyright. The BIS Act, 2016 provides that copyright in an Indian Standard or other publication of the Bureau vests in the Bureau, and reproduction may need BIS authorisation. This guide does not quote or reproduce any Indian Standard. If you need to reproduce extracts, contact BIS through the official channels listed on its website. This guide is not legal advice."
+        }
+      ]
+    }
+  ]
+}

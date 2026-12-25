@@ -1,0 +1,18 @@
+# Supabase Edge Function gateway configuration (Milestone 4).
+# Both functions use verify_jwt = false at the gateway.
+# kb-admin keeps its own bearer-token and admin-role checks in code.
+# kb-ingest is server-to-server only and enforces x-kb-worker-secret in code.
+
+[functions.kb-admin]
+verify_jwt = false
+
+[functions.kb-ingest]
+verify_jwt = false
+
+# Milestone 5: browser-facing RAG chat. Validates the user token in code.
+[functions.kb-chat]
+verify_jwt = false
+
+# Milestone 5: server-to-server embedding worker. Requires x-kb-worker-secret in code.
+[functions.kb-embed]
+verify_jwt = false

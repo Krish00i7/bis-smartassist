@@ -1,0 +1,9 @@
+// Local typecheck shims only. Supabase Edge Functions provide these at runtime.
+declare const Deno: {
+  env: { get(name: string): string | undefined };
+  serve(handler: (req: Request) => Response | Promise<Response>): void;
+};
+
+declare module 'npm:@supabase/supabase-js@2' {
+  export * from '@supabase/supabase-js';
+}

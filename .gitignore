@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Build output and generated function bundles
+dist/
+dist-ssr/
+/kb-*-index.ts
+/supabase/functions/*/kb-*-index.ts
+/supabase/functions/*/.build/
+*.tsbuildinfo
+
+# Local Freebuff build output and checkpoints
+/freebuff-sites-build/
+/.checkpoints/
+
+# Environment files (never commit real values)
+.env
+.env.*
+*.local
+!.env.example
+
+# Private permission evidence and internal development material
+/BIS_PERMISSION_EVIDENCE.md
+/DEPLOYMENT_READINESS.md
+/supabase/KNOWLEDGE_BASE_BACKEND_PLAN.md
+/supabase/functions/kb-admin/README.md
+/supabase/functions/kb-ingest/README.md
+/supabase/proposals/
+
+# Local Supabase CLI state
+/supabase/.temp/
+
+# Local logs, screenshots and editor files
+*.log
+shots/
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
