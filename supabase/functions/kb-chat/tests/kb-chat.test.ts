@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { createKbChatHandler } from '../handler.ts';
 import {
   ANSWER_DISCLAIMER,
+  ANSWER_DISCLAIMERS,
+  answerDisclaimer,
   answerQuestion,
   buildCitations,
   buildSystemInstruction,
@@ -10,9 +12,11 @@ import {
   insufficientMessage,
   normalizeCitationMarkers,
   stripDisclaimerBlocks,
+  stripForeignScripts,
   stripInsufficientToken,
   stripNonFactCitations,
   stripStrayModelTokens,
+  stripUncitedRegulatoryClaims,
 } from '../rag.ts';
 import { buildEmbeddingQuery, detectRetrievalTopics, topicPaths } from '../retrieval.ts';
 import { resolveAnswerLanguage } from '../validation.ts';
@@ -520,7 +524,7 @@ test('Tamil request with English selected answers in Tamil and allows translatin
   });
   assert.equal(res.status, 200);
   const data = res.body.data as Record<string, any>;
-  assert.equal(data.assistantMessage.content, `டெமோ பதிவு படிவம் MM-1 [1].\n\n${ANSWER_DISCLAIMER}`);
+  assert.equal(data.assistantMessage.content, `டெமோ பதிவு படிவம் MM-1 [1].\n\n${ANSWER_DISCLAIMERS.ta}`);
   assert.equal(data.conversation.language, 'en');
   const answerCall = geminiCalls.find((entry: any) => entry.kind === 'answer') as any;
   assert.match(answerCall.input.systemInstruction, /Tamil \(தமிழ்\)/);
@@ -540,7 +544,10 @@ test('insufficient-knowledge answers hide irrelevant retrieved citations', async
   const res = await call(handler, { body: { message: 'What is the actual BIS certification fee [1]?', language: 'en' } });
   assert.equal(res.status, 200);
   const data = res.body.data as Record<string, any>;
-  assert.equal(data.assistantMessage.content, `The sources do not state the actual BIS fee.\n\n${ANSWER_DISCLAIMER}`);
+  assert.equal(
+    data.assistantMessage.content,
+    `${insufficientMessage('en')}\n\n${ANSWER_DISCLAIMER}`,
+  );
   assert.deepEqual(data.citations, []);
   assert.deepEqual(store.appendCalls[0].citations, []);
 });
@@ -1130,10 +1137,126 @@ test('insufficient standard answer keeps the official catalogue citation but dro
   });
   assert.equal(res.status, 200);
   const data = res.body.data as Record<string, any>;
-  assert.match(data.assistantMessage.content, /do not state clause-level requirements/);
+  assert.equal(data.assistantMessage.content, `${insufficientMessage('en')}\n\n${ANSWER_DISCLAIMER}`);
   assert.equal(data.citations.length, 1);
   assert.equal(data.citations[0].index, 1);
   assert.match(data.citations[0].label, /IS 456:2000/);
   assert.equal(data.citations[0].synthetic, false);
+});
+
+test('guide notices and localized disclaimers are removed from mixed blocks and list items', () => {
+  const tamil = '* **வழிகாட்டி குறிப்பு**: இது BIS SmartAssist-ன் அசல் கல்வி வழிகாட்டியாகும், அதிகாரப்பூர்வ BIS உரை அல்ல [1].\n* ஹால்மார்க் என்பது அதிகாரப்பூர்வ முத்திரை [2].';
+  const cleaned = stripDisclaimerBlocks(tamil);
+  assert.equal(cleaned.includes('அசல் கல்வி வழிகாட்டி'), false);
+  assert.match(cleaned, /ஹால்மார்க் என்பது அதிகாரப்பூர்வ முத்திரை \[2\]/);
+  const mixed =
+    '* **Definition**: Hallmarking records purity [1].\n* **Notice Regarding Guide Content**: This section includes information from BIS SmartAssist\'s original educational guide, which is not official BIS text.\n* **HUID**: HUID is unique [2].';
+  const mixedCleaned = stripDisclaimerBlocks(mixed);
+  assert.equal(mixedCleaned.includes('Notice Regarding Guide Content'), false);
+  assert.match(mixedCleaned, /Hallmarking records purity \[1\]/);
+  assert.match(mixedCleaned, /HUID is unique \[2\]/);
+});
+
+test('localized disclaimers follow the answer language and carry no citation markers', () => {
+  for (const language of ['en', 'hi', 'bn', 'mr', 'ta', 'te', 'gu', 'kn', 'ml', 'pa', 'or', 'ur']) {
+    const disclaimer = answerDisclaimer(language);
+    assert.equal(disclaimer, ANSWER_DISCLAIMERS[language]);
+    assert.equal(/\[\d/.test(disclaimer), false);
+    assert.match(disclaimer, /BIS SmartAssist/);
+    assert.match(disclaimer, /https:\/\/www\.bis\.gov\.in/);
+  }
+  const hindi = finalizeGroundedAnswer('BIS की स्थापना 2016 के अधिनियम के अंतर्गत हुई [1].', 'hi');
+  assert.equal(hindi.endsWith(answerDisclaimer('hi')), true);
+  assert.equal(hindi.includes('independent academic project'), false);
+});
+
+test('foreign-script tokens are removed from non-English answers without touching the answer script or English terms', () => {
+  const tamil = 'தமிழ் விளக்கம் और ஒரு தவறான சொல் [1]. BIS laboratory services உள்ளன [2].';
+  const cleaned = stripForeignScripts(tamil, 'ta');
+  assert.equal(/[\u0900-\u097F]/.test(cleaned), false);
+  assert.match(cleaned, /தமிழ் விளக்கம் .*\[1\]/);
+  assert.match(cleaned, /BIS laboratory services/);
+  const hindi = stripForeignScripts('यह हिंदी उत्तर है [1]. தமிழ்', 'hi');
+  assert.match(hindi, /यह हिंदी उत्तर है \[1\]/);
+  assert.equal(hindi.includes('தமிழ்'), false);
+  const urdu = stripForeignScripts('یہ اردو جواب ہے [1]. தமிழ்', 'ur');
+  assert.match(urdu, /یہ اردو جواب ہے \[1\]/);
+  assert.equal(urdu.includes('தமிழ்'), false);
+  assert.equal(stripForeignScripts('English with हिंदी term.', 'en'), 'English with हिंदी term.');
+});
+
+test('uncited regulatory sentences are removed while cited claims and headings stay', () => {
+  const raw = [
+    '## Registration',
+    'Televisions of 32 inches and above need compulsory registration.',
+    'BIS operates the CRS for listed electronics [1].',
+    '- The penalty is a fine of Rs. 100000.',
+    '- The licence is valid for two years [2].',
+  ].join('\n');
+  const cleaned = stripUncitedRegulatoryClaims(raw);
+  assert.equal(cleaned.includes('32 inches'), false);
+  assert.equal(cleaned.includes('Rs. 100000'), false);
+  assert.match(cleaned, /BIS operates the CRS for listed electronics \[1\]/);
+  assert.match(cleaned, /licence is valid for two years \[2\]/);
+  assert.match(cleaned, /## Registration/);
+});
+
+test('answerQuestion drops uncited regulatory prose, removes foreign-script tokens and localizes the disclaimer', async () => {
+  const store = new FakeChatStore();
+  store.chunks.push(makeChunk());
+  const { deps } = makeDeps(store, {
+    answer:
+      'டெமோ பதிவு படிவம் MM-1 और பயன்படுத்தப்படுகிறது [1]. இதற்கு கட்டணம் 500 ரூபாய்.',
+  });
+  const handler = createKbChatHandler(deps);
+
+  const res = await call(handler, { body: { message: 'Demo Registration form?', language: 'ta' } });
+  assert.equal(res.status, 200);
+  const data = res.body.data as Record<string, any>;
+  const content = String(data.assistantMessage.content);
+  assert.equal(content, `டெமோ பதிவு படிவம் MM-1 பயன்படுத்தப்படுகிறது [1].\n\n${ANSWER_DISCLAIMERS.ta}`);
+  assert.equal(/[\u0900-\u097F]/.test(content), false);
+  assert.equal(content.includes('கட்டணம்'), false);
+  assert.equal(content.includes(ANSWER_DISCLAIMER), false);
+  assert.equal(data.citations.length, 1);
+});
+
+test('refusal prose with uncited regulatory details is replaced by the fixed localized message', async () => {
+  const store = new FakeChatStore();
+  store.chunks.push(makeChunk());
+  const { deps } = makeDeps(store, {
+    answer:
+      'INSUFFICIENT_KNOWLEDGE: The sources mention that TVs of 32 inches and above require registration, but do not state the penalty [1].',
+  });
+  const handler = createKbChatHandler(deps);
+
+  const res = await call(handler, {
+    body: { message: 'What is the penalty for a 24-inch LED TV?', language: 'hi' },
+  });
+  assert.equal(res.status, 200);
+  const data = res.body.data as Record<string, any>;
+  const content = String(data.assistantMessage.content);
+  assert.equal(content, `${insufficientMessage('hi')}\n\n${ANSWER_DISCLAIMERS.hi}`);
+  assert.equal(content.includes('32 inches'), false);
+  assert.equal(content.includes('[1]'), false);
+  assert.deepEqual(data.citations, []);
+});
+
+test('a grounded answer with no remaining cited claim falls back to the localized insufficient message', async () => {
+  const store = new FakeChatStore();
+  store.chunks.push(makeChunk());
+  const { deps } = makeDeps(store, {
+    answer: 'The fee is Rs. 500 for every application. The licence is valid for two years.',
+  });
+  const handler = createKbChatHandler(deps);
+
+  const res = await call(handler, { body: { message: 'What is the licence fee?', language: 'mr' } });
+  assert.equal(res.status, 200);
+  const data = res.body.data as Record<string, any>;
+  assert.equal(
+    data.assistantMessage.content,
+    `${insufficientMessage('mr')}\n\n${ANSWER_DISCLAIMERS.mr}`,
+  );
+  assert.deepEqual(data.citations, []);
 });
 

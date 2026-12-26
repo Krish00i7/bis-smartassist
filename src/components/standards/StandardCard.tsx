@@ -19,7 +19,7 @@ export function StandardCard({ standard }: { standard: StandardRecord }) {
   const compareDisabled = !inCompare && compareLimitReached;
   const askHref = `/app/assistant?q=${encodeURIComponent(
     `Explain ${standard.is_number} (${standard.title}) in simple words. Include what the standard covers and remind me to check the official BIS page.`,
-  )}`;
+  )}&standardId=${encodeURIComponent(standard.id)}`;
 
   return (
     <article className="flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-900/[0.03] transition duration-200 hover:border-brand-200 hover:shadow-md hover:shadow-brand-950/[0.05]">
