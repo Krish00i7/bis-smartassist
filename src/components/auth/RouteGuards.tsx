@@ -6,10 +6,10 @@ import { safeRedirectPath } from '../../lib/auth';
 
 function AuthLoadingScreen({ label }: { label: string }) {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-50 px-6 text-center">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-surface-muted px-6 text-center">
       <LogoMark className="h-11 w-11" />
-      <p className="flex items-center gap-2 text-sm font-medium text-slate-500">
-        <Loader2 className="h-4 w-4 animate-spin text-brand-600" aria-hidden="true" />
+      <p className="flex items-center gap-2 text-sm font-medium text-ink-muted">
+        <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
         {label}
       </p>
     </div>

@@ -87,8 +87,8 @@ export function StandardDetailPage() {
   if (loading) {
     return (
       <div className="mx-auto flex min-h-[320px] max-w-5xl items-center justify-center">
-        <p className="flex items-center gap-2 text-sm font-medium text-slate-500">
-          <Loader2 className="h-4 w-4 animate-spin text-brand-600" aria-hidden="true" />
+        <p className="flex items-center gap-2 text-sm font-medium text-ink-muted">
+          <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
           Loading standard details…
         </p>
       </div>
@@ -100,7 +100,7 @@ export function StandardDetailPage() {
       <div className="mx-auto max-w-3xl space-y-6">
         <Link
           to="/app/standards"
-          className="inline-flex items-center gap-1.5 rounded text-sm font-semibold text-brand-700 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+          className="inline-flex items-center gap-1.5 rounded text-sm font-semibold text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to standards search
         </Link>
@@ -124,7 +124,7 @@ export function StandardDetailPage() {
       <div className="mx-auto max-w-3xl space-y-6">
         <Link
           to="/app/standards"
-          className="inline-flex items-center gap-1.5 rounded text-sm font-semibold text-brand-700 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+          className="inline-flex items-center gap-1.5 rounded text-sm font-semibold text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to standards search
         </Link>
@@ -137,7 +137,7 @@ export function StandardDetailPage() {
               Browse the catalogue
             </Link>
           }
-          className="bg-white py-14"
+          className="bg-surface py-14"
         />
       </div>
     );
@@ -155,7 +155,7 @@ export function StandardDetailPage() {
     <div className="mx-auto max-w-5xl space-y-6">
       <Link
         to="/app/standards"
-        className="inline-flex items-center gap-1.5 rounded text-sm font-semibold text-brand-700 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+        className="inline-flex items-center gap-1.5 rounded text-sm font-semibold text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to standards search
       </Link>
@@ -165,8 +165,8 @@ export function StandardDetailPage() {
       </Notice>
 
       <Card className="overflow-hidden">
-        <div className="border-b border-slate-100 bg-gradient-to-br from-white via-white to-brand-50/40 p-6 sm:p-8">
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-600">Standard details</p>
+        <div className="border-b border-line-subtle bg-gradient-to-br from-surface via-surface to-brand-soft/40 p-6 sm:p-8">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent">Standard details</p>
           <div className="mt-2.5 flex flex-wrap items-center gap-2">
             <span className="rounded-md bg-brand-600 px-2.5 py-1 font-mono text-xs font-bold text-white">
               {standard.is_number}
@@ -178,10 +178,10 @@ export function StandardDetailPage() {
             <Badge tone="outline">{standard.publication_year}</Badge>
           </div>
 
-          <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
             {standard.title}
           </h1>
-          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600">{standard.description}</p>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-soft">{standard.description}</p>
 
           <div className="mt-6 flex flex-wrap gap-2">
             <Button
@@ -223,17 +223,17 @@ export function StandardDetailPage() {
         <div className="grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,0.6fr)]">
           <div className="space-y-7 p-6 sm:p-8">
             <section>
-              <h2 className="font-display text-base font-bold text-slate-900">Independently written summary</h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{standard.description}</p>
-              <p className="mt-3 text-xs leading-relaxed text-slate-400">
+              <h2 className="font-display text-base font-bold text-ink">Independently written summary</h2>
+              <p className="mt-2 text-sm leading-relaxed text-ink-soft">{standard.description}</p>
+              <p className="mt-3 text-xs leading-relaxed text-ink-subtle">
                 This summary is written by BIS SmartAssist. It is not copied BIS text and does not list technical
                 requirements. Open the official BIS page for the full standard and amendments.
               </p>
             </section>
 
             <section>
-              <h2 className="font-display text-base font-bold text-slate-900">What this catalogue shows</h2>
-              <ul className="mt-3 space-y-2.5 text-sm text-slate-700">
+              <h2 className="font-display text-base font-bold text-ink">What this catalogue shows</h2>
+              <ul className="mt-3 space-y-2.5 text-sm text-ink-soft">
                 <li className="flex items-start gap-2.5">
                   <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-saffron-400" aria-hidden="true" />
                   Verified catalogue metadata: IS number, title, publication year, category and recorded
@@ -252,25 +252,25 @@ export function StandardDetailPage() {
             </section>
           </div>
 
-          <aside className="border-t border-slate-100 bg-slate-50/60 p-6 sm:p-8 md:border-l md:border-t-0">
-            <h2 className="font-display text-base font-bold text-slate-900">Record metadata</h2>
+          <aside className="border-t border-line-subtle bg-surface-muted/60 p-6 sm:p-8 md:border-l md:border-t-0">
+            <h2 className="font-display text-base font-bold text-ink">Record metadata</h2>
             <dl className="mt-4 space-y-3.5 text-sm">
               <div>
-                <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">IS number</dt>
-                <dd className="mt-1 font-mono font-semibold text-slate-700">{standard.is_number}</dd>
+                <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-subtle">IS number</dt>
+                <dd className="mt-1 font-mono font-semibold text-ink-soft">{standard.is_number}</dd>
               </div>
               <div>
-                <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-subtle">
                   Publication year
                 </dt>
-                <dd className="mt-1 font-medium text-slate-700">{standard.publication_year}</dd>
+                <dd className="mt-1 font-medium text-ink-soft">{standard.publication_year}</dd>
               </div>
               <div>
-                <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">Category</dt>
-                <dd className="mt-1 font-medium text-slate-700">{standard.category}</dd>
+                <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-subtle">Category</dt>
+                <dd className="mt-1 font-medium text-ink-soft">{standard.category}</dd>
               </div>
               <div>
-                <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-subtle">
                   Lifecycle status recorded on BIS portal
                 </dt>
                 <dd className="mt-1.5">
@@ -280,17 +280,17 @@ export function StandardDetailPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-subtle">
                   Last verified
                 </dt>
-                <dd className="mt-1 font-medium text-slate-700">{formatVerifiedDate(standard.last_verified_at)}</dd>
+                <dd className="mt-1 font-medium text-ink-soft">{formatVerifiedDate(standard.last_verified_at)}</dd>
               </div>
               <div>
-                <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">Metadata source</dt>
-                <dd className="mt-1 font-medium text-slate-700">BIS Standards Portal</dd>
+                <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-subtle">Metadata source</dt>
+                <dd className="mt-1 font-medium text-ink-soft">BIS Standards Portal</dd>
               </div>
             </dl>
-            <div className="mt-6 rounded-xl border border-dashed border-slate-200 bg-white p-4 text-xs leading-relaxed text-slate-500">
+            <div className="mt-6 rounded-xl border border-dashed border-line bg-surface p-4 text-xs leading-relaxed text-ink-muted">
               Status and title can change when BIS revises a standard. Always check the official BIS reference
               page before you rely on this record.
             </div>
@@ -301,13 +301,13 @@ export function StandardDetailPage() {
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
         <Link
           to="/app/standards"
-          className="inline-flex items-center gap-1.5 rounded font-semibold text-brand-700 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+          className="inline-flex items-center gap-1.5 rounded font-semibold text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to search
         </Link>
         <Link
           to="/app/compare"
-          className="inline-flex items-center gap-1.5 rounded font-semibold text-slate-600 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+          className="inline-flex items-center gap-1.5 rounded font-semibold text-ink-soft hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
         >
           Open comparison <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
         </Link>

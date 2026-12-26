@@ -23,7 +23,7 @@ function chipClass(active: boolean) {
     'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40',
     active
       ? 'border-brand-600 bg-brand-600 text-white'
-      : 'border-slate-200 bg-white text-slate-600 hover:border-brand-200 hover:bg-brand-50/50 hover:text-brand-700',
+      : 'border-line bg-surface text-ink-soft hover:border-brand-soft-line hover:bg-brand-soft/50 hover:text-accent',
   );
 }
 
@@ -84,10 +84,10 @@ export function StandardsPage() {
               to="/app/assistant?q=Help%20me%20understand%20an%20Indian%20Standard%20and%20how%20to%20check%20it%20on%20the%20official%20BIS%20page."
               className={buttonClasses('secondary', 'md')}
             >
-              <Sparkles className="h-4 w-4 text-saffron-600" aria-hidden="true" /> Ask AI
+              <Sparkles className="h-4 w-4 text-warn" aria-hidden="true" /> Ask AI
             </Link>
             <Link to="/app/compare" className={buttonClasses('secondary', 'md')}>
-              <GitCompareArrows className="h-4 w-4 text-brand-600" aria-hidden="true" /> Compare ({compareStandards.length}/3)
+              <GitCompareArrows className="h-4 w-4 text-accent" aria-hidden="true" /> Compare ({compareStandards.length}/3)
             </Link>
           </>
         }
@@ -104,7 +104,7 @@ export function StandardsPage() {
               Search Indian Standards
             </label>
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
               aria-hidden="true"
             />
             <input
@@ -120,7 +120,7 @@ export function StandardsPage() {
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Clear search text"
-                className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-ink-subtle transition hover:bg-surface-inset hover:text-ink-soft"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -128,7 +128,7 @@ export function StandardsPage() {
           </div>
 
           <div>
-            <p id="category-filter-label" className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+            <p id="category-filter-label" className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-subtle">
               Filter by category
             </p>
             <div className="flex flex-wrap gap-2" role="group" aria-labelledby="category-filter-label">
@@ -157,9 +157,9 @@ export function StandardsPage() {
       </Card>
 
       {loading ? (
-        <div className="flex min-h-[220px] items-center justify-center rounded-2xl border border-slate-200 bg-white">
-          <p className="flex items-center gap-2 text-sm font-medium text-slate-500">
-            <Loader2 className="h-4 w-4 animate-spin text-brand-600" aria-hidden="true" />
+        <div className="flex min-h-[220px] items-center justify-center rounded-2xl border border-line bg-surface">
+          <p className="flex items-center gap-2 text-sm font-medium text-ink-muted">
+            <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
             Loading the standards catalogue…
           </p>
         </div>
@@ -178,19 +178,19 @@ export function StandardsPage() {
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm text-slate-500">
-              Showing <span className="font-semibold text-slate-800">{filtered.length}</span> of {standards.length}{' '}
+            <p className="text-sm text-ink-muted">
+              Showing <span className="font-semibold text-ink">{filtered.length}</span> of {standards.length}{' '}
               catalogue records
               {category !== 'All' ? (
                 <>
                   {' '}
-                  in <span className="font-semibold text-slate-800">{category}</span>
+                  in <span className="font-semibold text-ink">{category}</span>
                 </>
               ) : null}
               {trimmedQuery ? (
                 <>
                   {' '}
-                  for “<span className="font-semibold text-slate-800">{trimmedQuery}</span>”
+                  for “<span className="font-semibold text-ink">{trimmedQuery}</span>”
                 </>
               ) : null}
             </p>
@@ -206,7 +206,7 @@ export function StandardsPage() {
               icon={SearchX}
               title="No published catalogue records yet"
               description="The standards catalogue is empty. An administrator can add and publish verified records from the Standards Catalogue admin page."
-              className="bg-white py-14"
+              className="bg-surface py-14"
             />
           ) : filtered.length > 0 ? (
             <div className="grid gap-4 lg:grid-cols-2">
@@ -224,7 +224,7 @@ export function StandardsPage() {
                   Clear filters
                 </Button>
               }
-              className="bg-white py-14"
+              className="bg-surface py-14"
             />
           )}
         </>
@@ -232,29 +232,29 @@ export function StandardsPage() {
 
       {compareStandards.length > 0 ? (
         <div className="sticky bottom-4 z-20">
-          <div className="flex flex-col gap-3 rounded-2xl border border-brand-100 bg-white/95 p-3.5 shadow-xl shadow-brand-950/10 backdrop-blur sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-3 rounded-2xl border border-brand-soft-line bg-surface/95 p-3.5 shadow-xl shadow-brand-950/10 backdrop-blur sm:flex-row sm:items-center">
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-slate-500">Selected to compare</span>
+              <span className="text-xs font-semibold text-ink-muted">Selected to compare</span>
               {compareStandards.map((standard) => (
                 <span
                   key={standard.id}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-brand-50 py-1 pl-2 pr-1 text-xs font-semibold text-brand-700"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-brand-soft py-1 pl-2 pr-1 text-xs font-semibold text-accent"
                 >
                   <span className="font-mono">{standard.is_number}</span>
                   <button
                     type="button"
                     onClick={() => removeFromCompare(standard.id)}
                     aria-label={`Remove ${standard.is_number} from comparison`}
-                    className="rounded p-0.5 text-brand-400 transition hover:bg-brand-100 hover:text-brand-800"
+                    className="rounded p-0.5 text-accent transition hover:bg-brand-soft-strong hover:text-accent-strong"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </span>
               ))}
-              <span className="text-xs text-slate-400">{compareStandards.length}/3</span>
+              <span className="text-xs text-ink-subtle">{compareStandards.length}/3</span>
             </div>
             {compareStandards.length < 2 ? (
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-ink-muted">
                 Add {2 - compareStandards.length} more to compare.
               </span>
             ) : null}

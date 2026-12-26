@@ -112,7 +112,7 @@ export function RegisterPage() {
       type="button"
       onClick={() => setShowPassword((value) => !value)}
       aria-label={showPassword ? 'Hide password' : 'Show password'}
-      className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+      className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-subtle transition hover:bg-surface-inset hover:text-ink-soft"
     >
       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
     </button>
@@ -125,7 +125,7 @@ export function RegisterPage() {
       footer={
         <>
           Already have an account?{' '}
-          <Link to="/login" state={{ from: target }} className="font-semibold text-brand-700 hover:text-brand-800">
+          <Link to="/login" state={{ from: target }} className="font-semibold text-accent hover:text-accent-strong">
             Sign in
           </Link>
         </>
@@ -142,26 +142,26 @@ export function RegisterPage() {
         </>
       ) : verifyState ? (
         <div className="space-y-4">
-          <div className="rounded-2xl border border-brand-100 bg-brand-50/60 p-5">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-brand-600 ring-1 ring-brand-100">
+          <div className="rounded-2xl border border-brand-soft-line bg-brand-soft/60 p-5">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface text-accent ring-1 ring-brand-soft-line">
               <MailCheck className="h-5 w-5" aria-hidden="true" />
             </span>
-            <h2 className="mt-4 font-display text-lg font-extrabold tracking-tight text-slate-900">
+            <h2 className="mt-4 font-display text-lg font-extrabold tracking-tight text-ink">
               {verifyState.alreadyRegistered
                 ? 'Check your inbox or sign in'
                 : 'Check your email to verify your account'}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
               {verifyState.alreadyRegistered ? (
                 <>
                   An account may already exist for{' '}
-                  <span className="font-semibold text-slate-800">{verifyState.email}</span>. Try signing in. If the
+                  <span className="font-semibold text-ink">{verifyState.email}</span>. Try signing in. If the
                   account is not verified yet, open the verification link in your inbox or resend the email below.
                 </>
               ) : (
                 <>
                   We sent a verification link to{' '}
-                  <span className="font-semibold text-slate-800">{verifyState.email}</span>. Open the link in that
+                  <span className="font-semibold text-ink">{verifyState.email}</span>. Open the link in that
                   email to verify your address, then sign in. The link opens the page set as your Site URL in
                   Supabase.
                 </>
@@ -198,7 +198,7 @@ export function RegisterPage() {
             </Button>
           </div>
 
-          <p className="text-xs leading-relaxed text-slate-500">
+          <p className="text-xs leading-relaxed text-ink-muted">
             Did not get the email? Check your spam or promotions folder. Delivery can take a minute.
           </p>
         </div>
@@ -286,8 +286,8 @@ export function RegisterPage() {
             )}
           </Button>
 
-          <p className="flex items-start gap-2 rounded-xl bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-500">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" aria-hidden="true" />
+          <p className="flex items-start gap-2 rounded-xl bg-surface-muted px-3.5 py-3 text-xs leading-relaxed text-ink-muted">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
             <span>
               Accounts use Supabase Auth. Your full name is passed as signup metadata so the existing database
               trigger can create your profile. Your password is sent only to Supabase.

@@ -42,16 +42,16 @@ export function Logo({ tone = 'default', compact = false, className, to }: LogoP
         <span
           className={cn(
             'whitespace-nowrap font-display text-[16px] font-extrabold tracking-tight',
-            tone === 'light' ? 'text-white' : 'text-slate-900',
+            tone === 'light' ? 'text-white' : 'text-ink',
           )}
         >
-          <span className={tone === 'light' ? 'text-saffron-300' : 'text-brand-600'}>BIS</span> SmartAssist
+          <span className={tone === 'light' ? 'text-saffron-300' : 'text-accent'}>BIS</span> SmartAssist
         </span>
         {!compact ? (
           <span
             className={cn(
               'mt-1 whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.12em]',
-              tone === 'light' ? 'text-white/55' : 'text-slate-400',
+              tone === 'light' ? 'text-white/55' : 'text-ink-subtle',
             )}
           >
             {APP_TAGLINE}

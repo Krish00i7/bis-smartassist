@@ -43,16 +43,18 @@ BIS SmartAssist aims to:
 - **Certification Guidance:** A rule-based wizard covering Product Certification (ISI Mark), the Compulsory Registration Scheme (CRS), Hallmarking and limited Foreign Manufacturers Certification Scheme (FMCS) guidance. It shows potential routes, catalogue records to review, general steps, preparation checklists and official links. It does not decide compliance, fees, timelines or mandatory applicability. Sessions and checklist progress can be saved.
 - **Industry Guides:** Six broad industry views (Electronics & IT, Construction & Materials, Food Products, Electrical Equipment, Consumer Products, and Jewellery & Precious Metals) with live catalogue matches, potential routes, preparation steps and official BIS links.
 - **BIS Services:** A directory of official BIS services and portals with preparation links. BIS SmartAssist does not submit applications or complaints.
+- **Global appearance:** Light, Dark and System themes cover every page, with a shared navy-blue visual identity. The choice is saved in `localStorage`, defaults to the device appearance, follows OS changes in System mode, and is applied before first paint to avoid theme flashes. A compact toggle is available in the shared headers and navigation, and Profile & Settings includes a full Appearance control.
 - **Admin — Standards Catalogue:** Create, edit, verify, publish, archive and delete catalogue records. RLS allows authenticated users to read published rows and administrators to manage all rows.
 - **Admin — Knowledge Base:** Manage approved sources and paths, record and verify public-access, collection and AI-processing evidence, run manual ingestion, inspect documents and safe errors, and start embedding batches. Write and ingestion actions are protected by explicit feature flags.
 - **Security controls:** Row Level Security, server-side token and admin-role checks, CORS allowlists, request limits, safe error responses, constant-time worker-secret comparison, server-only credentials, and path/redirect/DNS/SSRF checks in the ingestion worker.
+- **Accessibility & responsive layout:** Mobile navigation uses a shared drawer for both the standard pages and the AI Assistant, with 44px touch targets, focus handling, Escape support and scroll locking. Navigation and appearance tests run at mobile widths from 320px to 430px.
 
 ## Technology stack
 
 ### Frontend
 - React 19 and TypeScript
 - Vite 8
-- Tailwind CSS 4
+- Tailwind CSS 4 with semantic theme CSS variables (light and dark)
 - React Router 7
 - `@supabase/supabase-js`
 - Lucide icons and Fontsource variable fonts
@@ -178,7 +180,7 @@ All knowledge tables are default-deny for browser roles. The Edge Functions use 
 │   │   └── kb-ingest/                # Worker, extraction, chunking, robots, safe fetch, tests
 │   ├── migrations/                   # Ordered SQL migrations (baseline + feature migrations)
 │   └── rollback/                     # Rollback SQL for selected migrations
-├── tests/                            # Guidance, industry/services, branding and text tests
+├── tests/                            # Guidance, industry/services, branding, theme and navigation tests
 ├── .env.example                      # Placeholder environment variables
 ├── index.html
 ├── package.json
@@ -332,7 +334,7 @@ npm run typecheck:kb-admin
 npm run typecheck:kb-embed
 
 # Unit tests (mocked/in-memory; no live services)
-npm run test:guidance
+npm run test:guidance   # includes theme preference and mobile navigation regression tests
 npm run test:kb-chat
 npm run test:kb-ingest
 npm run test:kb-admin

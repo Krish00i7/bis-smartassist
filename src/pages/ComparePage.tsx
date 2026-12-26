@@ -37,7 +37,7 @@ const COMPARE_ROWS: CompareRow[] = [
   },
   {
     label: 'IS number',
-    render: (standard) => <span className="font-mono font-semibold text-slate-800">{standard.is_number}</span>,
+    render: (standard) => <span className="font-mono font-semibold text-ink">{standard.is_number}</span>,
   },
   {
     label: 'Publication year',
@@ -66,7 +66,7 @@ const COMPARE_ROWS: CompareRow[] = [
         href={standard.official_reference_url}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 rounded text-xs font-semibold text-brand-700 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+        className="inline-flex items-center gap-1.5 rounded text-xs font-semibold text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
       >
         Open BIS page <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
       </a>
@@ -150,9 +150,9 @@ export function ComparePage() {
       </Notice>
 
       {loading ? (
-        <div className="flex min-h-[220px] items-center justify-center rounded-2xl border border-slate-200 bg-white">
-          <p className="flex items-center gap-2 text-sm font-medium text-slate-500">
-            <Loader2 className="h-4 w-4 animate-spin text-brand-600" aria-hidden="true" />
+        <div className="flex min-h-[220px] items-center justify-center rounded-2xl border border-line bg-surface">
+          <p className="flex items-center gap-2 text-sm font-medium text-ink-muted">
+            <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
             Loading the standards catalogue…
           </p>
         </div>
@@ -173,10 +173,10 @@ export function ComparePage() {
           <section aria-labelledby="compare-slots-heading" className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 id="compare-slots-heading" className="font-display text-lg font-bold text-slate-900">
+                <h2 id="compare-slots-heading" className="font-display text-lg font-bold text-ink">
                   Choose records to compare
                 </h2>
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-ink-muted">
                   Pick catalogue records below, or use the Compare button in Standards Search. Choose two or three
                   records.
                 </p>
@@ -200,15 +200,15 @@ export function ComparePage() {
                           type="button"
                           onClick={() => handleRemove(standard.id)}
                           aria-label={`Remove ${standard.is_number} from comparison`}
-                          className="ml-auto rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                          className="ml-auto rounded-lg p-1.5 text-ink-subtle transition hover:bg-danger-soft hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                         >
                           <X className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
-                      <p className="mt-2.5 font-display text-sm font-bold leading-snug text-slate-900">
+                      <p className="mt-2.5 font-display text-sm font-bold leading-snug text-ink">
                         {standard.title}
                       </p>
-                      <p className="mt-0.5 text-xs text-slate-400">
+                      <p className="mt-0.5 text-xs text-ink-subtle">
                         {standard.category} · {standard.publication_year}
                       </p>
                     </Card>
@@ -221,14 +221,14 @@ export function ComparePage() {
                     key={`slot-${index}`}
                     className={cn(
                       'flex min-h-[108px] flex-col justify-center rounded-2xl border border-dashed p-4',
-                      isNext ? 'border-brand-200 bg-brand-50/30' : 'border-slate-200 bg-slate-50/50',
+                      isNext ? 'border-brand-soft-line bg-brand-soft/30' : 'border-line bg-surface-muted/50',
                     )}
                   >
                     {isNext ? (
                       <>
                         <label
                           htmlFor={`compare-slot-${index}`}
-                          className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-600"
+                          className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent"
                         >
                           Slot {index + 1} — add a standard
                         </label>
@@ -247,13 +247,13 @@ export function ComparePage() {
                             ))}
                           </select>
                           <ChevronDown
-                            className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                            className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
                             aria-hidden="true"
                           />
                         </div>
                       </>
                     ) : (
-                      <p className="text-center text-xs font-medium text-slate-400">Empty slot</p>
+                      <p className="text-center text-xs font-medium text-ink-subtle">Empty slot</p>
                     )}
                   </div>
                 );
@@ -271,7 +271,7 @@ export function ComparePage() {
                   Browse standards
                 </Link>
               }
-              className="bg-white py-14"
+              className="bg-surface py-14"
             />
           ) : (
             <>
@@ -288,10 +288,10 @@ export function ComparePage() {
                       Side-by-side comparison of selected catalogue records using verified metadata only.
                     </caption>
                     <thead>
-                      <tr className="bg-slate-50/80">
+                      <tr className="bg-surface-muted/80">
                         <th
                           scope="col"
-                          className="w-44 border-b border-slate-200 px-5 py-4 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400"
+                          className="w-44 border-b border-line px-5 py-4 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-subtle"
                         >
                           Field
                         </th>
@@ -299,16 +299,16 @@ export function ComparePage() {
                           <th
                             key={standard.id}
                             scope="col"
-                            className="min-w-[220px] border-b border-l border-slate-200 px-5 py-4 align-top"
+                            className="min-w-[220px] border-b border-l border-line px-5 py-4 align-top"
                           >
                             <Link
                               to={`/app/standards/${standard.id}`}
-                              className="rounded font-display text-[15px] font-bold leading-snug text-slate-900 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                              className="rounded font-display text-[15px] font-bold leading-snug text-ink hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                             >
                               {standard.title}
                             </Link>
                             <div className="mt-1.5 flex items-center gap-2">
-                              <span className="font-mono text-[11px] font-bold text-brand-700">
+                              <span className="font-mono text-[11px] font-bold text-accent">
                                 {standard.is_number}
                               </span>
                             </div>
@@ -318,17 +318,17 @@ export function ComparePage() {
                     </thead>
                     <tbody>
                       {COMPARE_ROWS.map((row, rowIndex) => (
-                        <tr key={row.label} className={rowIndex % 2 === 1 ? 'bg-slate-50/40' : undefined}>
+                        <tr key={row.label} className={rowIndex % 2 === 1 ? 'bg-surface-muted/40' : undefined}>
                           <th
                             scope="row"
-                            className="border-t border-slate-100 px-5 py-4 align-top text-xs font-semibold text-slate-500"
+                            className="border-t border-line-subtle px-5 py-4 align-top text-xs font-semibold text-ink-muted"
                           >
                             {row.label}
                           </th>
                           {compareStandards.map((standard) => (
                             <td
                               key={standard.id}
-                              className="border-l border-t border-slate-100 px-5 py-4 align-top text-slate-700"
+                              className="border-l border-t border-line-subtle px-5 py-4 align-top text-ink-soft"
                             >
                               {row.render(standard)}
                             </td>
@@ -338,23 +338,23 @@ export function ComparePage() {
                       <tr>
                         <th
                           scope="row"
-                          className="border-t border-slate-100 px-5 py-4 align-top text-xs font-semibold text-slate-500"
+                          className="border-t border-line-subtle px-5 py-4 align-top text-xs font-semibold text-ink-muted"
                         >
                           Actions
                         </th>
                         {compareStandards.map((standard) => (
-                          <td key={standard.id} className="border-l border-t border-slate-100 px-5 py-4 align-top">
+                          <td key={standard.id} className="border-l border-t border-line-subtle px-5 py-4 align-top">
                             <div className="flex flex-wrap items-center gap-3">
                               <Link
                                 to={`/app/standards/${standard.id}`}
-                                className="inline-flex items-center gap-1 rounded text-xs font-semibold text-brand-700 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                                className="inline-flex items-center gap-1 rounded text-xs font-semibold text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                               >
                                 View details <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                               </Link>
                               <button
                                 type="button"
                                 onClick={() => handleRemove(standard.id)}
-                                className="rounded text-xs font-semibold text-slate-400 transition hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                                className="rounded text-xs font-semibold text-ink-subtle transition hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                               >
                                 Remove
                               </button>

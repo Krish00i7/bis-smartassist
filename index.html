@@ -4,7 +4,8 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#1f52e0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" id="theme-color-meta" content="#1f52e0" />
     <meta name="application-name" content="BIS SmartAssist" />
     <meta
       name="description"
@@ -24,6 +25,35 @@
       content="Your intelligent assistant for Indian Standards, certification guidance and BIS services."
     />
     <title>BIS SmartAssist – Standards. Certification. Intelligence.</title>
+    <script>
+      // Apply the saved appearance before the page paints to prevent a theme flash.
+      (function () {
+        try {
+          var key = 'manakmitra:v1:theme';
+          var raw = window.localStorage.getItem(key);
+          var pref = 'system';
+          if (raw) {
+            try {
+              pref = JSON.parse(raw);
+            } catch (e) {
+              pref = raw;
+            }
+          }
+          if (pref !== 'light' && pref !== 'dark' && pref !== 'system') pref = 'system';
+          var dark =
+            pref === 'dark' ||
+            (pref === 'system' &&
+              typeof window.matchMedia === 'function' &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var root = document.documentElement;
+          if (dark) root.classList.add('dark');
+          else root.classList.remove('dark');
+          root.style.colorScheme = dark ? 'dark' : 'light';
+          var meta = document.getElementById('theme-color-meta');
+          if (meta) meta.setAttribute('content', dark ? '#080f1e' : '#1f52e0');
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

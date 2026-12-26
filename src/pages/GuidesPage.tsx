@@ -73,7 +73,7 @@ export function GuidesPage() {
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[300px_minmax(0,1fr)] xl:items-start">
         <Card className="hidden p-2 xl:block">
-          <p className="px-3 pb-2 pt-2 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+          <p className="px-3 pb-2 pt-2 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-subtle">
             Industries
           </p>
           <ul className="space-y-1">
@@ -89,23 +89,23 @@ export function GuidesPage() {
                     className={cn(
                       'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40',
                       active
-                        ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-100'
-                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900',
+                        ? 'bg-brand-soft text-accent ring-1 ring-brand-soft-line'
+                        : 'text-ink-soft hover:bg-surface-muted hover:text-ink',
                     )}
                   >
                     <span
                       className={cn(
                         'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1',
                         active
-                          ? 'bg-white text-brand-600 ring-brand-100'
-                          : 'bg-slate-50 text-slate-400 ring-slate-200/70',
+                          ? 'bg-surface text-accent ring-brand-soft-line'
+                          : 'bg-surface-muted text-ink-subtle ring-line/70',
                       )}
                     >
                       <ItemIcon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <span className="min-w-0 flex-1 text-[13px] font-semibold leading-snug">{item.name}</span>
                     <ChevronRight
-                      className={cn('h-4 w-4 shrink-0', active ? 'text-brand-400' : 'text-slate-300')}
+                      className={cn('h-4 w-4 shrink-0', active ? 'text-accent' : 'text-ink-faint')}
                       aria-hidden="true"
                     />
                   </button>
@@ -116,7 +116,7 @@ export function GuidesPage() {
         </Card>
 
         <div className="min-w-0 xl:hidden">
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">Industries</p>
+          <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-subtle">Industries</p>
           <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
             {INDUSTRY_GUIDES.map((item) => {
               const active = item.slug === guide.slug;
@@ -131,7 +131,7 @@ export function GuidesPage() {
                     'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40',
                     active
                       ? 'border-brand-600 bg-brand-600 text-white'
-                      : 'border-slate-200 bg-white text-slate-600',
+                      : 'border-line bg-surface text-ink-soft',
                   )}
                 >
                   <ItemIcon className="h-3.5 w-3.5" aria-hidden="true" /> {item.name}
@@ -143,19 +143,19 @@ export function GuidesPage() {
 
         <div className="min-w-0 space-y-6">
           <Card className="overflow-hidden">
-            <div className="border-b border-slate-100 bg-gradient-to-br from-white via-white to-brand-50/40 p-5 sm:p-6">
+            <div className="border-b border-line-subtle bg-gradient-to-br from-surface via-surface to-brand-soft/40 p-5 sm:p-6">
               <div className="flex flex-wrap items-start gap-4">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-sm shadow-brand-600/25">
                   <Icon className="h-6 w-6" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-600">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
                     Industry guide
                   </p>
-                  <h2 className="mt-1 font-display text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+                  <h2 className="mt-1 font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
                     {guide.name}
                   </h2>
-                  <p className="mt-1 text-sm font-medium text-brand-700">{guide.tagline}</p>
+                  <p className="mt-1 text-sm font-medium text-accent">{guide.tagline}</p>
                 </div>
                 <Badge tone="brand">Live guide</Badge>
               </div>
@@ -171,28 +171,28 @@ export function GuidesPage() {
                   <Search className="h-4 w-4" aria-hidden="true" /> Search standards
                 </Link>
               </div>
-              <p className="mt-2.5 text-xs leading-relaxed text-slate-500">
+              <p className="mt-2.5 text-xs leading-relaxed text-ink-muted">
                 The Certification Guidance button opens the wizard with{' '}
-                <span className="font-semibold text-slate-700">{guide.name}</span> preselected.
+                <span className="font-semibold text-ink-soft">{guide.name}</span> preselected.
               </p>
             </div>
 
             <div className="p-5 sm:p-6">
-              <h3 className="font-display text-base font-bold text-slate-900">Industry overview</h3>
-              <p className="mt-2 max-w-4xl text-sm leading-relaxed text-slate-600">{guide.overview}</p>
+              <h3 className="font-display text-base font-bold text-ink">Industry overview</h3>
+              <p className="mt-2 max-w-4xl text-sm leading-relaxed text-ink-soft">{guide.overview}</p>
             </div>
           </Card>
 
           <Card className="p-5 sm:p-6">
             <div className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-accent ring-1 ring-brand-soft-line">
                 <BadgeCheck className="h-4 w-4" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <h3 className="font-display text-base font-bold text-slate-900">
+                <h3 className="font-display text-base font-bold text-ink">
                   Potential certification routes
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                <p className="mt-1 text-xs leading-relaxed text-ink-muted">
                   Routes come from the original BIS SmartAssist guides. They are options to check with BIS, not a
                   decision that a scheme applies or is mandatory for your product.
                 </p>
@@ -201,22 +201,22 @@ export function GuidesPage() {
 
             <ul className="mt-4 grid gap-3 lg:grid-cols-2">
               {guide.routes.map((item) => (
-                <li key={item.id} className="rounded-xl border border-slate-200 bg-white p-4">
+                <li key={item.id} className="rounded-xl border border-line bg-surface p-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
-                    <h4 className="font-display text-sm font-bold text-slate-900">{item.name}</h4>
+                    <h4 className="font-display text-sm font-bold text-ink">{item.name}</h4>
                     {item.onlyIf ? <Badge tone="saffron">Conditional</Badge> : <Badge tone="brand">Potential route</Badge>}
                   </div>
                   {item.onlyIf ? (
-                    <p className="mt-2 rounded-lg bg-saffron-50/70 px-3 py-2 text-xs font-medium leading-relaxed text-saffron-900">
+                    <p className="mt-2 rounded-lg bg-warn-soft/70 px-3 py-2 text-xs font-medium leading-relaxed text-warn-strong">
                       {item.onlyIf}
                     </p>
                   ) : null}
-                  <p className="mt-2 text-xs leading-relaxed text-slate-600">{item.summary}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-ink-soft">{item.summary}</p>
                   <a
                     href={item.guideUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-3 inline-flex items-center gap-1.5 rounded text-xs font-semibold text-brand-700 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                    className="mt-3 inline-flex items-center gap-1.5 rounded text-xs font-semibold text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                   >
                     Official reference: {item.guideTitle}{' '}
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -225,20 +225,20 @@ export function GuidesPage() {
               ))}
             </ul>
 
-            <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs leading-relaxed text-slate-500">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" aria-hidden="true" />
+            <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-line bg-surface-muted/70 p-3.5 text-xs leading-relaxed text-ink-muted">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
               <p>{OVERSEAS_MANUFACTURER_NOTE}</p>
             </div>
           </Card>
 
           <Card className="p-5 sm:p-6">
             <div className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-saffron-50 text-saffron-600 ring-1 ring-saffron-200/70">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-warn-soft text-warn ring-1 ring-warn-line/70">
                 <BookOpen className="h-4 w-4" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <h3 className="font-display text-base font-bold text-slate-900">General preparation steps</h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                <h3 className="font-display text-base font-bold text-ink">General preparation steps</h3>
+                <p className="mt-1 text-xs leading-relaxed text-ink-muted">
                   General steps based on the original guides. Confirm the current order, forms, fees, and
                   requirements on the official BIS pages.
                 </p>
@@ -247,14 +247,14 @@ export function GuidesPage() {
 
             <ol className="mt-4 space-y-3">
               {guide.prepSteps.map((step, index) => (
-                <li key={step.title} className="flex gap-3 rounded-xl border border-slate-200 bg-white p-4">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-700 ring-1 ring-brand-100">
+                <li key={step.title} className="flex gap-3 rounded-xl border border-line bg-surface p-4">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-bold text-accent ring-1 ring-brand-soft-line">
                     {index + 1}
                   </span>
                   <div className="min-w-0">
-                    <h4 className="text-sm font-bold text-slate-900">{step.title}</h4>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600">{step.detail}</p>
-                    <p className="mt-1.5 text-[11px] text-slate-400">Source: {step.sourceGuide}</p>
+                    <h4 className="text-sm font-bold text-ink">{step.title}</h4>
+                    <p className="mt-1 text-xs leading-relaxed text-ink-soft">{step.detail}</p>
+                    <p className="mt-1.5 text-[11px] text-ink-subtle">Source: {step.sourceGuide}</p>
                   </div>
                 </li>
               ))}
@@ -262,13 +262,13 @@ export function GuidesPage() {
           </Card>
 
           <Card className="overflow-hidden">
-            <div className="border-b border-slate-100 px-5 py-4 sm:px-6">
+            <div className="border-b border-line-subtle px-5 py-4 sm:px-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="font-display text-base font-bold text-slate-900">
+                  <h3 className="font-display text-base font-bold text-ink">
                     Relevant catalogue records
                   </h3>
-                  <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+                  <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
                     Live published records in the {guide.catalogueCategory} category. A broad category match is
                     a starting point for review and does not show that a standard applies.
                   </p>
@@ -281,8 +281,8 @@ export function GuidesPage() {
 
             <div className="p-5 sm:p-6">
               {catalogueLoading ? (
-                <p className="flex items-center gap-2 text-sm text-slate-500">
-                  <Loader2 className="h-4 w-4 animate-spin text-brand-600" aria-hidden="true" />
+                <p className="flex items-center gap-2 text-sm text-ink-muted">
+                  <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
                   Loading published catalogue records…
                 </p>
               ) : catalogueError ? (
@@ -298,7 +298,7 @@ export function GuidesPage() {
                   {catalogueError}
                 </Notice>
               ) : matchingStandards.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-4 text-sm leading-relaxed text-slate-500">
+                <div className="rounded-xl border border-dashed border-line bg-surface-muted/70 p-4 text-sm leading-relaxed text-ink-muted">
                   {guide.matchesJewelleryRecordsOnly
                     ? 'No published Consumer Products record currently mentions gold, silver, jewellery, precious metal, fineness, or hallmarking. Search the full catalogue or ask AI for general information.'
                     : 'No published catalogue record currently matches this category. Search the full catalogue or ask AI for general information.'}
@@ -311,13 +311,13 @@ export function GuidesPage() {
               ) : (
                 <>
                   {guide.catalogueNote ? (
-                    <p className="mb-3 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs leading-relaxed text-slate-500">
+                    <p className="mb-3 rounded-xl border border-dashed border-line bg-surface-muted/70 px-3.5 py-2.5 text-xs leading-relaxed text-ink-muted">
                       {guide.catalogueNote}
                     </p>
                   ) : null}
                   <ul className="space-y-3">
                     {matchingStandards.map((standard) => (
-                      <li key={standard.id} className="rounded-xl border border-slate-200 bg-white p-4">
+                      <li key={standard.id} className="rounded-xl border border-line bg-surface p-4">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="rounded-md bg-brand-600 px-2 py-1 font-mono text-[11px] font-bold text-white">
                             {standard.is_number}
@@ -327,9 +327,9 @@ export function GuidesPage() {
                             {STANDARD_STATUS_LABELS[standard.standard_status]}
                           </Badge>
                         </div>
-                        <h4 className="mt-2 font-display text-sm font-bold text-slate-900">{standard.title}</h4>
-                        <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{standard.description}</p>
-                        <p className="mt-2 text-[11px] text-slate-400">
+                        <h4 className="mt-2 font-display text-sm font-bold text-ink">{standard.title}</h4>
+                        <p className="mt-1.5 text-xs leading-relaxed text-ink-soft">{standard.description}</p>
+                        <p className="mt-2 text-[11px] text-ink-subtle">
                           Last verified: {formatVerifiedDate(standard.last_verified_at)}. Lifecycle status is the
                           status recorded on the BIS portal at that verification; catalogue visibility is
                           separate.
@@ -337,7 +337,7 @@ export function GuidesPage() {
                         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold">
                           <Link
                             to={`/app/standards/${standard.id}`}
-                            className="rounded text-brand-700 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                            className="rounded text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                           >
                             View details
                           </Link>
@@ -345,13 +345,13 @@ export function GuidesPage() {
                             href={standard.official_reference_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded text-brand-700 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                            className="inline-flex items-center gap-1 rounded text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                           >
                             Official BIS page <ExternalLink className="h-3 w-3" aria-hidden="true" />
                           </a>
                           <Link
                             to={assistantHrefForStandard(standard)}
-                            className="inline-flex items-center gap-1 rounded text-brand-700 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                            className="inline-flex items-center gap-1 rounded text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                           >
                             <Sparkles className="h-3 w-3" aria-hidden="true" /> Ask AI
                           </Link>
@@ -366,8 +366,8 @@ export function GuidesPage() {
 
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
             <Card className="p-5 sm:p-6">
-              <h3 className="font-display text-base font-bold text-slate-900">Official BIS reference links</h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500">
+              <h3 className="font-display text-base font-bold text-ink">Official BIS reference links</h3>
+              <p className="mt-1 text-xs leading-relaxed text-ink-muted">
                 These links open official BIS pages or portals named in the original guides.
               </p>
               <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
@@ -377,12 +377,12 @@ export function GuidesPage() {
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex h-full items-start gap-2.5 rounded-xl border border-slate-200 bg-white p-3.5 transition hover:border-brand-200 hover:bg-brand-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                      className="flex h-full items-start gap-2.5 rounded-xl border border-line bg-surface p-3.5 transition hover:border-brand-soft-line hover:bg-brand-soft/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                     >
-                      <ExternalLink className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+                      <ExternalLink className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                       <span className="min-w-0">
-                        <span className="block text-xs font-bold text-slate-800">{link.label}</span>
-                        <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">{link.note}</span>
+                        <span className="block text-xs font-bold text-ink">{link.label}</span>
+                        <span className="mt-0.5 block text-[11px] leading-snug text-ink-muted">{link.note}</span>
                       </span>
                     </a>
                   </li>
@@ -390,11 +390,11 @@ export function GuidesPage() {
               </ul>
             </Card>
 
-            <div className="rounded-2xl border border-brand-100 bg-brand-50/60 p-5">
-              <p className="flex items-center gap-2 text-sm font-bold text-brand-900">
-                <Sparkles className="h-4 w-4 text-brand-600" aria-hidden="true" /> Need help choosing?
+            <div className="rounded-2xl border border-brand-soft-line bg-brand-soft/60 p-5">
+              <p className="flex items-center gap-2 text-sm font-bold text-accent-strong">
+                <Sparkles className="h-4 w-4 text-accent" aria-hidden="true" /> Need help choosing?
               </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+              <p className="mt-1.5 text-xs leading-relaxed text-ink-soft">
                 Ask the assistant a question about this industry, or start the wizard to see routes and a
                 checklist for your product.
               </p>
@@ -407,7 +407,7 @@ export function GuidesPage() {
                 </Link>
                 <Link
                   to={assistantHrefForIndustry(guide)}
-                  className={buttonClasses('soft', 'sm', 'w-full bg-white')}
+                  className={buttonClasses('soft', 'sm', 'w-full bg-surface')}
                 >
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Ask the assistant
                 </Link>

@@ -6,6 +6,7 @@ import {
   Loader2,
   RefreshCw,
   Server,
+  SunMoon,
   Trash2,
   UserRound,
 } from 'lucide-react';
@@ -15,6 +16,7 @@ import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Notice } from '../components/ui/Notice';
 import { Select } from '../components/ui/Field';
+import { ThemeSelector } from '../components/ui/ThemeToggle';
 import { SignOutButton } from '../components/auth/SignOutButton';
 import { useAuth } from '../context/AuthContext';
 import { useAppState } from '../context/AppStateContext';
@@ -82,7 +84,7 @@ export function SettingsPage() {
 
       <Notice tone="info" title="Account data and local data">
         Your profile, chat history, and saved guidance are stored in your Supabase account. Answer language,
-        saved standards, comparison picks, and recent browser activity stay in this browser only.
+        appearance, saved standards, comparison picks, and recent browser activity stay in this browser only.
       </Notice>
 
       <Notice tone="info" title="Independent academic project">
@@ -92,12 +94,12 @@ export function SettingsPage() {
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start">
         <div className="min-w-0 space-y-6">
           <Card>
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line-subtle px-5 py-4 sm:px-6">
               <div>
-                <h2 className="flex items-center gap-2 font-display text-base font-bold text-slate-900">
-                  <UserRound className="h-4 w-4 text-brand-600" aria-hidden="true" /> Profile
+                <h2 className="flex items-center gap-2 font-display text-base font-bold text-ink">
+                  <UserRound className="h-4 w-4 text-accent" aria-hidden="true" /> Profile
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="mt-0.5 text-xs text-ink-muted">
                   Loaded from the profiles table in your existing Supabase project.
                 </p>
               </div>
@@ -119,33 +121,33 @@ export function SettingsPage() {
               ) : null}
 
               {profileLoading ? (
-                <p className="flex items-center gap-2 text-sm text-slate-500">
-                  <Loader2 className="h-4 w-4 animate-spin text-brand-600" aria-hidden="true" />
+                <p className="flex items-center gap-2 text-sm text-ink-muted">
+                  <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
                   Loading your profile from Supabase…
                 </p>
               ) : (
                 <dl className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">Full name</dt>
-                    <dd className="mt-1 text-sm font-semibold text-slate-800">{profile?.fullName || 'Not set'}</dd>
+                    <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-subtle">Full name</dt>
+                    <dd className="mt-1 text-sm font-semibold text-ink">{profile?.fullName || 'Not set'}</dd>
                   </div>
                   <div>
-                    <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                    <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-subtle">
                       Email address
                     </dt>
-                    <dd className="mt-1 break-all text-sm font-semibold text-slate-800">
+                    <dd className="mt-1 break-all text-sm font-semibold text-ink">
                       {profile?.email || user?.email || 'Not set'}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">Role</dt>
+                    <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-subtle">Role</dt>
                     <dd className="mt-1.5 flex flex-wrap items-center gap-2">
                       <Badge tone={profile?.role ? 'brand' : 'neutral'}>{profile?.role ?? 'Not set'}</Badge>
-                      <span className="text-xs text-slate-400">Read-only</span>
+                      <span className="text-xs text-ink-subtle">Read-only</span>
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                    <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-subtle">
                       Profile source
                     </dt>
                     <dd className="mt-1.5">
@@ -155,13 +157,13 @@ export function SettingsPage() {
                     </dd>
                   </div>
                   <div className="sm:col-span-2">
-                    <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">Account ID</dt>
-                    <dd className="mt-1 break-all font-mono text-xs text-slate-600">{user?.id ?? '—'}</dd>
+                    <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-subtle">Account ID</dt>
+                    <dd className="mt-1 break-all font-mono text-xs text-ink-soft">{user?.id ?? '—'}</dd>
                   </div>
                 </dl>
               )}
 
-              <p className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-500">
+              <p className="rounded-xl border border-line bg-surface-muted px-3.5 py-3 text-xs leading-relaxed text-ink-muted">
                 Your role comes from the database and cannot be changed from this app. {APP_NAME} only reads your
                 own row, so the existing Row Level Security policies on the profiles table are respected.
               </p>
@@ -169,11 +171,11 @@ export function SettingsPage() {
           </Card>
 
           <Card>
-            <div className="border-b border-slate-100 px-5 py-4 sm:px-6">
-              <h2 className="flex items-center gap-2 font-display text-base font-bold text-slate-900">
-                <Languages className="h-4 w-4 text-brand-600" aria-hidden="true" /> Preferences
+            <div className="border-b border-line-subtle px-5 py-4 sm:px-6">
+              <h2 className="flex items-center gap-2 font-display text-base font-bold text-ink">
+                <Languages className="h-4 w-4 text-accent" aria-hidden="true" /> Preferences
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-ink-muted">
                 The interface stays in English for now. This language will be used for assistant answers.
               </p>
             </div>
@@ -191,7 +193,22 @@ export function SettingsPage() {
                   </option>
                 ))}
               </Select>
-              <p className="mt-3 text-xs text-slate-400">Changes are saved locally as you select them.</p>
+              <p className="mt-3 text-xs text-ink-subtle">Changes are saved locally as you select them.</p>
+            </div>
+          </Card>
+
+          <Card>
+            <div className="border-b border-line-subtle px-5 py-4 sm:px-6">
+              <h2 className="flex items-center gap-2 font-display text-base font-bold text-ink">
+                <SunMoon className="h-4 w-4 text-accent" aria-hidden="true" /> Appearance
+              </h2>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                Choose a theme for every page. System follows your device appearance setting and reacts when it
+                changes.
+              </p>
+            </div>
+            <div className="p-5 sm:p-6">
+              <ThemeSelector />
             </div>
           </Card>
 
@@ -199,16 +216,16 @@ export function SettingsPage() {
 
         <div className="min-w-0 space-y-6">
           <Card className="p-5">
-            <h2 className="font-display text-base font-bold text-slate-900">Account</h2>
+            <h2 className="font-display text-base font-bold text-ink">Account</h2>
             <div className="mt-4 flex items-center gap-3">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">
                 {getInitials(profile?.fullName ?? '')}
               </span>
               <div className="min-w-0">
-                <p className="truncate font-display text-base font-bold text-slate-900">
+                <p className="truncate font-display text-base font-bold text-ink">
                   {profile?.fullName || 'Account'}
                 </p>
-                <p className="truncate text-xs text-slate-500">{profile?.email || user?.email || '—'}</p>
+                <p className="truncate text-xs text-ink-muted">{profile?.email || user?.email || '—'}</p>
               </div>
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -216,7 +233,7 @@ export function SettingsPage() {
               <Badge tone="outline">Supabase Auth</Badge>
               {profile?.role ? <Badge tone="brand">{profile.role}</Badge> : null}
             </div>
-            <p className="mt-3 text-sm leading-relaxed text-slate-500">
+            <p className="mt-3 text-sm leading-relaxed text-ink-muted">
               Your session is stored in this browser, survives page refreshes, and refreshes automatically. Signing
               out ends this session and clears local preview data.
             </p>
@@ -224,10 +241,10 @@ export function SettingsPage() {
           </Card>
 
           <Card className="p-5">
-            <h2 className="flex items-center gap-2 font-display text-base font-bold text-slate-900">
-              <Server className="h-4 w-4 text-brand-600" aria-hidden="true" /> Integration readiness
+            <h2 className="flex items-center gap-2 font-display text-base font-bold text-ink">
+              <Server className="h-4 w-4 text-accent" aria-hidden="true" /> Integration readiness
             </h2>
-            <p className="mt-1 text-sm leading-relaxed text-slate-500">
+            <p className="mt-1 text-sm leading-relaxed text-ink-muted">
               Connected to your Supabase project for authentication, profiles, the standards catalogue, saved
               guidance, and chat history. Row Level Security keeps user data private.
             </p>
@@ -243,16 +260,16 @@ export function SettingsPage() {
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                      <p className="text-sm font-semibold text-slate-800">{row.label}</p>
+                      <p className="text-sm font-semibold text-ink">{row.label}</p>
                       <Badge tone={row.ok ? 'success' : 'neutral'}>{row.value}</Badge>
                     </div>
-                    <p className="mt-1 break-words text-xs leading-relaxed text-slate-500">{row.hint}</p>
+                    <p className="mt-1 break-words text-xs leading-relaxed text-ink-muted">{row.hint}</p>
                   </div>
                 </li>
               ))}
             </ul>
-            <div className="mt-5 flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-500">
-              <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" aria-hidden="true" />
+            <div className="mt-5 flex items-start gap-2 rounded-xl border border-line bg-surface-muted px-3.5 py-3 text-xs leading-relaxed text-ink-muted">
+              <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
               <span>
                 Only the publishable (anon) key is used in the browser. Never put a secret or service-role key in a
                 VITE_ variable, because Vite bundles those values into the frontend.
@@ -261,15 +278,15 @@ export function SettingsPage() {
           </Card>
 
           <Card className="p-5">
-            <h2 className="font-display text-base font-bold text-slate-900">Local browser data</h2>
-            <p className="mt-1 text-sm leading-relaxed text-slate-500">
+            <h2 className="font-display text-base font-bold text-ink">Local browser data</h2>
+            <p className="mt-1 text-sm leading-relaxed text-ink-muted">
               Clear the saved standards, comparison picks, recent browser activity, and answer language stored in
               this browser. Chats and saved guidance in your account stay in Supabase.
             </p>
             <div className="mt-4">
               {confirmClear ? (
-                <div className="rounded-xl border border-rose-200 bg-rose-50/60 p-3">
-                  <p className="text-xs font-semibold leading-relaxed text-rose-700">
+                <div className="rounded-xl border border-danger-line bg-danger-soft/60 p-3">
+                  <p className="text-xs font-semibold leading-relaxed text-danger-strong">
                     Remove local browser data? Your account, chats, and saved guidance stay in Supabase.
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -294,7 +311,7 @@ export function SettingsPage() {
                 </Button>
               )}
               {cleared ? (
-                <p role="status" className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
+                <p role="status" className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-success">
                   <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Local browser data cleared.
                 </p>
               ) : null}

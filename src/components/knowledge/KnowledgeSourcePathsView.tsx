@@ -245,11 +245,11 @@ function PathEditForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="mt-4 space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+      className="mt-4 space-y-4 rounded-xl border border-line bg-surface-muted/70 p-4"
     >
       <div>
-        <h4 className="font-display text-sm font-bold text-slate-900">Edit path and permission evidence</h4>
-        <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+        <h4 className="font-display text-sm font-bold text-ink">Edit path and permission evidence</h4>
+        <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
           Changing the path resets all checks and sets the path back to pending. Changing evidence clears that
           evidence verification and moves an approved path to pending.
         </p>
@@ -273,8 +273,8 @@ function PathEditForm({
         disabled={busy}
       />
 
-      <fieldset className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5">
-        <legend className="px-1 text-[13px] font-semibold text-slate-700">Collection permission evidence</legend>
+      <fieldset className="space-y-3 rounded-xl border border-line bg-surface p-3.5">
+        <legend className="px-1 text-[13px] font-semibold text-ink-soft">Collection permission evidence</legend>
         <Select
           id={`kb-path-edit-collection-basis-${path.id}`}
           label="Permission basis"
@@ -310,8 +310,8 @@ function PathEditForm({
         />
       </fieldset>
 
-      <fieldset className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5">
-        <legend className="px-1 text-[13px] font-semibold text-slate-700">AI-processing permission evidence</legend>
+      <fieldset className="space-y-3 rounded-xl border border-line bg-surface p-3.5">
+        <legend className="px-1 text-[13px] font-semibold text-ink-soft">AI-processing permission evidence</legend>
         <Select
           id={`kb-path-edit-ai-basis-${path.id}`}
           label="Permission basis"
@@ -424,12 +424,12 @@ function PathCard({
             href={bisPathUrl(path.path)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex max-w-full items-start gap-1.5 break-all rounded font-mono text-sm font-semibold text-brand-700 hover:text-brand-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+            className="inline-flex max-w-full items-start gap-1.5 break-all rounded font-mono text-sm font-semibold text-accent hover:text-accent-strong hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
           >
             <span className="min-w-0 break-all">{path.path}</span>
             <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           </a>
-          <p className="mt-1 text-[11px] text-slate-400">
+          <p className="mt-1 text-[11px] text-ink-subtle">
             Created {formatTimestamp(path.created_at)} · Updated {formatTimestamp(path.updated_at)}
           </p>
         </div>
@@ -438,18 +438,18 @@ function PathCard({
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         {/* Public access */}
-        <section aria-label="Public access verification" className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+        <section aria-label="Public access verification" className="rounded-xl border border-line bg-surface-muted/60 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h4 className="text-sm font-semibold text-slate-800">Public access</h4>
+            <h4 className="text-sm font-semibold text-ink">Public access</h4>
             <Badge tone={publicAccessTone(path)}>{PUBLIC_ACCESS_LABELS[path.public_access_status]}</Badge>
           </div>
-          <dl className="mt-2 space-y-1 text-xs leading-relaxed text-slate-500">
+          <dl className="mt-2 space-y-1 text-xs leading-relaxed text-ink-muted">
             <div>
-              <dt className="inline font-semibold text-slate-600">Checked: </dt>
+              <dt className="inline font-semibold text-ink-soft">Checked: </dt>
               <dd className="inline">{formatTimestamp(path.public_access_checked_at)}</dd>
             </div>
             <div>
-              <dt className="inline font-semibold text-slate-600">Evidence URL: </dt>
+              <dt className="inline font-semibold text-ink-soft">Evidence URL: </dt>
               <dd className="inline break-all">
                 {path.public_access_evidence_url ? (
                   isValidHttpsUrl(path.public_access_evidence_url) ? (
@@ -457,7 +457,7 @@ function PathCard({
                       href={path.public_access_evidence_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-semibold text-brand-700 hover:underline"
+                      className="font-semibold text-accent hover:underline"
                     >
                       {path.public_access_evidence_url}
                     </a>
@@ -515,35 +515,35 @@ function PathCard({
               Mark unverified
             </Button>
           </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+          <p className="mt-2 text-[11px] leading-relaxed text-ink-muted">
             Mark verified only after you check that the page loads without a login or paywall. No page is fetched by
             this action.
           </p>
         </section>
 
         {/* Collection permission */}
-        <section aria-label="Collection permission evidence" className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+        <section aria-label="Collection permission evidence" className="rounded-xl border border-line bg-surface-muted/60 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h4 className="text-sm font-semibold text-slate-800">Collection permission</h4>
+            <h4 className="text-sm font-semibold text-ink">Collection permission</h4>
             <EvidenceBadge verified={collectionVerified} label={collectionVerified ? 'Verified' : 'Not verified'} />
           </div>
-          <dl className="mt-2 space-y-1 text-xs leading-relaxed text-slate-500">
+          <dl className="mt-2 space-y-1 text-xs leading-relaxed text-ink-muted">
             <div>
-              <dt className="inline font-semibold text-slate-600">Basis: </dt>
+              <dt className="inline font-semibold text-ink-soft">Basis: </dt>
               <dd className="inline">{COLLECTION_BASIS_LABELS[path.collection_permission_basis]}</dd>
             </div>
             <div>
-              <dt className="inline font-semibold text-slate-600">Reference: </dt>
+              <dt className="inline font-semibold text-ink-soft">Reference: </dt>
               <dd className="inline whitespace-pre-line break-words">
                 {path.collection_permission_reference || 'Not recorded'}
               </dd>
             </div>
             <div>
-              <dt className="inline font-semibold text-slate-600">Recorded: </dt>
+              <dt className="inline font-semibold text-ink-soft">Recorded: </dt>
               <dd className="inline">{formatTimestamp(path.collection_permission_recorded_at)}</dd>
             </div>
             <div>
-              <dt className="inline font-semibold text-slate-600">Verified: </dt>
+              <dt className="inline font-semibold text-ink-soft">Verified: </dt>
               <dd className="inline">{formatTimestamp(path.collection_evidence_verified_at)}</dd>
             </div>
           </dl>
@@ -566,40 +566,40 @@ function PathCard({
             </Button>
           </div>
           {!collectionReady ? (
-            <p className="mt-2 text-[11px] leading-relaxed text-saffron-800">
+            <p className="mt-2 text-[11px] leading-relaxed text-warn-strong">
               Record a permission basis, a reference of at least 10 characters, and a recorded date before
               verification.
             </p>
           ) : (
-            <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+            <p className="mt-2 text-[11px] leading-relaxed text-ink-muted">
               Verify only after you review the actual permission evidence.
             </p>
           )}
         </section>
 
         {/* AI processing permission */}
-        <section aria-label="AI-processing permission evidence" className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+        <section aria-label="AI-processing permission evidence" className="rounded-xl border border-line bg-surface-muted/60 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h4 className="text-sm font-semibold text-slate-800">AI-processing permission</h4>
+            <h4 className="text-sm font-semibold text-ink">AI-processing permission</h4>
             <EvidenceBadge verified={aiVerified} label={aiVerified ? 'Verified' : 'Not verified'} />
           </div>
-          <dl className="mt-2 space-y-1 text-xs leading-relaxed text-slate-500">
+          <dl className="mt-2 space-y-1 text-xs leading-relaxed text-ink-muted">
             <div>
-              <dt className="inline font-semibold text-slate-600">Basis: </dt>
+              <dt className="inline font-semibold text-ink-soft">Basis: </dt>
               <dd className="inline">{AI_BASIS_LABELS[path.ai_processing_permission_basis]}</dd>
             </div>
             <div>
-              <dt className="inline font-semibold text-slate-600">Reference: </dt>
+              <dt className="inline font-semibold text-ink-soft">Reference: </dt>
               <dd className="inline whitespace-pre-line break-words">
                 {path.ai_processing_permission_reference || 'Not recorded'}
               </dd>
             </div>
             <div>
-              <dt className="inline font-semibold text-slate-600">Recorded: </dt>
+              <dt className="inline font-semibold text-ink-soft">Recorded: </dt>
               <dd className="inline">{formatTimestamp(path.ai_processing_permission_recorded_at)}</dd>
             </div>
             <div>
-              <dt className="inline font-semibold text-slate-600">Verified: </dt>
+              <dt className="inline font-semibold text-ink-soft">Verified: </dt>
               <dd className="inline">{formatTimestamp(path.ai_evidence_verified_at)}</dd>
             </div>
           </dl>
@@ -622,12 +622,12 @@ function PathCard({
             </Button>
           </div>
           {!aiReady ? (
-            <p className="mt-2 text-[11px] leading-relaxed text-saffron-800">
+            <p className="mt-2 text-[11px] leading-relaxed text-warn-strong">
               Record a permission basis, a reference of at least 10 characters, and a recorded date before
               verification.
             </p>
           ) : (
-            <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+            <p className="mt-2 text-[11px] leading-relaxed text-ink-muted">
               Verify only after you review the actual permission evidence.
             </p>
           )}
@@ -635,21 +635,21 @@ function PathCard({
       </div>
 
       {/* Approval requirements */}
-      <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
+      <div className="mt-4 rounded-xl border border-line bg-surface p-4">
         {issues.length === 0 ? (
-          <p className="flex items-start gap-2 text-xs leading-relaxed text-emerald-700">
+          <p className="flex items-start gap-2 text-xs leading-relaxed text-success">
             <ShieldCheckIcon />
             <span>All three checks are verified. This path meets the approval requirements.</span>
           </p>
         ) : (
           <div>
-            <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+            <p className="flex items-center gap-1.5 text-xs font-semibold text-ink-soft">
               <TriangleAlert className="h-3.5 w-3.5 text-saffron-500" aria-hidden="true" />
               Approval requirements still missing
             </p>
             <ul className="mt-1.5 space-y-1">
               {issues.map((issue) => (
-                <li key={issue.code} className="flex items-start gap-2 text-xs leading-relaxed text-slate-600">
+                <li key={issue.code} className="flex items-start gap-2 text-xs leading-relaxed text-ink-soft">
                   <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-saffron-400" aria-hidden="true" />
                   <span>{issue.label}</span>
                 </li>
@@ -707,9 +707,9 @@ function PathCard({
         <div
           role="group"
           aria-label={`Confirm delete of path ${path.path}`}
-          className="mt-3 rounded-xl border border-rose-200 bg-rose-50/60 p-3.5"
+          className="mt-3 rounded-xl border border-danger-line bg-danger-soft/60 p-3.5"
         >
-          <p className="text-xs font-semibold leading-relaxed text-rose-800">
+          <p className="text-xs font-semibold leading-relaxed text-danger-strong">
             Delete this path from Supabase? Delete is blocked when documents exist or when this is the last approved
             path of an approved source.
           </p>
@@ -736,7 +736,7 @@ function PathCard({
 }
 
 function ShieldCheckIcon() {
-  return <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />;
+  return <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -978,11 +978,11 @@ export function KnowledgeSourcePathsView({
           <Button variant="ghost" size="sm" onClick={onBack} disabled={busy} className="-ml-2">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to sources
           </Button>
-          <h2 className="mt-1 flex flex-wrap items-center gap-2 font-display text-lg font-extrabold tracking-tight text-slate-900">
-            <FolderTree className="h-5 w-5 text-brand-600" aria-hidden="true" />
+          <h2 className="mt-1 flex flex-wrap items-center gap-2 font-display text-lg font-extrabold tracking-tight text-ink">
+            <FolderTree className="h-5 w-5 text-accent" aria-hidden="true" />
             <span className="break-words">{normalizeLegacyBrandText(source.name)}</span>
           </h2>
-          <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+          <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
             Canonical public paths on www.bis.gov.in. Each path needs three separate checks before approval.
           </p>
         </div>
@@ -1051,9 +1051,9 @@ export function KnowledgeSourcePathsView({
       </Card>
 
       {loading ? (
-        <div className="flex min-h-[160px] items-center justify-center rounded-2xl border border-slate-200 bg-white">
-          <p className="flex items-center gap-2 text-sm font-medium text-slate-500">
-            <Loader2 className="h-4 w-4 animate-spin text-brand-600" aria-hidden="true" />
+        <div className="flex min-h-[160px] items-center justify-center rounded-2xl border border-line bg-surface">
+          <p className="flex items-center gap-2 text-sm font-medium text-ink-muted">
+            <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
             Loading paths…
           </p>
         </div>
@@ -1074,7 +1074,7 @@ export function KnowledgeSourcePathsView({
           icon={FolderTree}
           title="No paths for this source yet"
           description="Add the first canonical path above. It starts as pending and needs public access, collection permission, and AI-processing permission checks before approval."
-          className="bg-white py-12"
+          className="bg-surface py-12"
         />
       ) : (
         <div className="space-y-4">

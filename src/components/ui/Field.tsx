@@ -9,14 +9,14 @@ import { ChevronDown, type LucideIcon } from 'lucide-react';
 import { cn } from '../../lib/cn';
 
 export const fieldBase =
-  'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm shadow-slate-900/[0.03] transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400';
+  'w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink shadow-sm shadow-black/[0.03] transition placeholder:text-ink-subtle focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-subtle';
 
-const errorBase = 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/10';
+const errorBase = 'border-danger-line-strong focus:border-danger-line-strong focus:ring-rose-500/10';
 
 function FieldLabel({ id, label }: { id: string; label?: string }) {
   if (!label) return null;
   return (
-    <label htmlFor={id} className="mb-1.5 block text-[13px] font-semibold text-slate-700">
+    <label htmlFor={id} className="mb-1.5 block text-[13px] font-semibold text-ink-soft">
       {label}
     </label>
   );
@@ -25,14 +25,14 @@ function FieldLabel({ id, label }: { id: string; label?: string }) {
 function FieldMessage({ id, hint, error }: { id: string; hint?: string; error?: string }) {
   if (error) {
     return (
-      <p id={`${id}-error`} role="alert" className="mt-1.5 text-xs font-medium text-rose-600">
+      <p id={`${id}-error`} role="alert" className="mt-1.5 text-xs font-medium text-danger">
         {error}
       </p>
     );
   }
   if (hint) {
     return (
-      <p id={`${id}-hint`} className="mt-1.5 text-xs leading-relaxed text-slate-500">
+      <p id={`${id}-hint`} className="mt-1.5 text-xs leading-relaxed text-ink-muted">
         {hint}
       </p>
     );
@@ -68,7 +68,7 @@ export function Input({
       <div className="relative">
         {LeadingIcon ? (
           <LeadingIcon
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
             aria-hidden="true"
           />
         ) : null}
@@ -110,7 +110,7 @@ export function Select({ label, hint, error, containerClassName, className, id, 
           {children}
         </select>
         <ChevronDown
-          className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+          className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
           aria-hidden="true"
         />
       </div>

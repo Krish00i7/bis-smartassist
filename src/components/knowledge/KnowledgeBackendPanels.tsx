@@ -53,9 +53,9 @@ const DOCUMENT_STATUS_OPTIONS: { value: DocumentStatus; label: string }[] = [
 
 function LoadingBlock({ label }: { label: string }) {
   return (
-    <div className="flex min-h-[160px] items-center justify-center rounded-2xl border border-slate-200 bg-white">
-      <p className="flex items-center gap-2 text-sm font-medium text-slate-500">
-        <Loader2 className="h-4 w-4 animate-spin text-brand-600" aria-hidden="true" />
+    <div className="flex min-h-[160px] items-center justify-center rounded-2xl border border-line bg-surface">
+      <p className="flex items-center gap-2 text-sm font-medium text-ink-muted">
+        <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
         {label}
       </p>
     </div>
@@ -88,13 +88,13 @@ function RunStatusBadge({ status }: { status: string }) {
           ? 'brand'
           : 'neutral';
   if (status === 'failed') {
-    return <Badge className="bg-rose-50 text-rose-700">{status}</Badge>;
+    return <Badge className="bg-danger-soft text-danger-strong">{status}</Badge>;
   }
   return <Badge tone={tone}>{status}</Badge>;
 }
 
 function DocumentStatusBadge({ status }: { status: DocumentStatus }) {
-  if (status === 'failed') return <Badge className="bg-rose-50 text-rose-700">failed</Badge>;
+  if (status === 'failed') return <Badge className="bg-danger-soft text-danger-strong">failed</Badge>;
   if (status === 'fetched' || status === 'unchanged') return <Badge tone="success">{status}</Badge>;
   if (status === 'blocked') return <Badge tone="saffron">{status}</Badge>;
   return <Badge tone="outline">{status}</Badge>;
@@ -223,10 +223,10 @@ export function RunsPanel({ sources }: { sources: KbSource[] }) {
       </Notice>
 
       <Card className="overflow-hidden">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line-subtle px-5 py-4 sm:px-6">
           <div>
-            <h2 className="font-display text-base font-bold text-slate-900">Ingestion runs</h2>
-            <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+            <h2 className="font-display text-base font-bold text-ink">Ingestion runs</h2>
+            <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
               Manual run history from Supabase. Rows are ordered newest first and load in pages of {RUN_PAGE_SIZE}.
             </p>
           </div>
@@ -248,9 +248,9 @@ export function RunsPanel({ sources }: { sources: KbSource[] }) {
         </div>
 
         <div className="space-y-4 p-5 sm:p-6">
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-            <h3 className="font-display text-sm font-bold text-slate-900">Start manual ingestion</h3>
-            <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+          <div className="rounded-xl border border-line bg-surface-muted/70 p-4">
+            <h3 className="font-display text-sm font-bold text-ink">Start manual ingestion</h3>
+            <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
               The pilot limit is 15 approved HTML pages per run. One run can be queued or running at a time. Manual runs
               need KB_ADMIN_WRITE_ENABLED and KB_INGEST_ENABLED on the deployed functions.
             </p>
@@ -298,7 +298,7 @@ export function RunsPanel({ sources }: { sources: KbSource[] }) {
               </Button>
             </div>
             {hasActiveRun ? (
-              <p className="mt-2 text-xs text-slate-500">
+              <p className="mt-2 text-xs text-ink-muted">
                 A run is already {activeRun?.status}. This list refreshes while it is active.
               </p>
             ) : null}
@@ -349,9 +349,9 @@ export function RunsPanel({ sources }: { sources: KbSource[] }) {
             />
           ) : runs.length > 0 ? (
             <>
-              <div className="overflow-x-auto rounded-xl border border-slate-200">
+              <div className="overflow-x-auto rounded-xl border border-line">
                 <table className="w-full min-w-[900px] text-left text-sm">
-                  <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                  <thead className="bg-surface-muted text-[11px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
                     <tr>
                       <th className="px-4 py-3">Source</th>
                       <th className="px-4 py-3">Status</th>
@@ -365,34 +365,34 @@ export function RunsPanel({ sources }: { sources: KbSource[] }) {
                       <th className="px-4 py-3">Details</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-line-subtle">
                     {runs.map((run) => (
                       <tr key={run.id} className="align-top">
                         <td className="px-4 py-3.5">
-                          <p className="font-semibold text-slate-800">
+                          <p className="font-semibold text-ink">
                             {run.source_name ? normalizeLegacyBrandText(run.source_name) : 'Unknown source'}
                           </p>
-                          <p className="mt-0.5 font-mono text-[11px] text-slate-400">{run.trigger_type}</p>
+                          <p className="mt-0.5 font-mono text-[11px] text-ink-subtle">{run.trigger_type}</p>
                         </td>
                         <td className="px-4 py-3.5">
                           <RunStatusBadge status={run.status} />
                         </td>
-                        <td className="px-4 py-3.5 text-xs text-slate-500">{formatTimestamp(run.created_at)}</td>
-                        <td className="px-4 py-3.5 text-xs text-slate-500">{formatTimestamp(run.started_at)}</td>
-                        <td className="px-4 py-3.5 text-xs text-slate-500">{formatTimestamp(run.finished_at)}</td>
-                        <td className="px-4 py-3.5 text-xs leading-relaxed text-slate-600">
-                          <span className="font-semibold text-slate-800">{run.pages_attempted}</span> attempted
+                        <td className="px-4 py-3.5 text-xs text-ink-muted">{formatTimestamp(run.created_at)}</td>
+                        <td className="px-4 py-3.5 text-xs text-ink-muted">{formatTimestamp(run.started_at)}</td>
+                        <td className="px-4 py-3.5 text-xs text-ink-muted">{formatTimestamp(run.finished_at)}</td>
+                        <td className="px-4 py-3.5 text-xs leading-relaxed text-ink-soft">
+                          <span className="font-semibold text-ink">{run.pages_attempted}</span> attempted
                           <br />
                           {run.pages_succeeded} ok · {run.pages_failed} failed · {run.pages_skipped} skipped
                         </td>
-                        <td className="px-4 py-3.5 text-xs leading-relaxed text-slate-600">
-                          <span className="font-semibold text-slate-800">{run.documents_created}</span> new ·{' '}
+                        <td className="px-4 py-3.5 text-xs leading-relaxed text-ink-soft">
+                          <span className="font-semibold text-ink">{run.documents_created}</span> new ·{' '}
                           {run.documents_updated} updated
                           <br />
                           {run.documents_unchanged} unchanged
                         </td>
-                        <td className="px-4 py-3.5 text-xs text-slate-600">{run.chunks_created}</td>
-                        <td className="px-4 py-3.5 text-xs text-slate-600">{run.error_count}</td>
+                        <td className="px-4 py-3.5 text-xs text-ink-soft">{run.chunks_created}</td>
+                        <td className="px-4 py-3.5 text-xs text-ink-soft">{run.error_count}</td>
                         <td className="px-4 py-3.5">
                           <Button
                             variant="secondary"
@@ -414,7 +414,7 @@ export function RunsPanel({ sources }: { sources: KbSource[] }) {
                 </table>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
                 <span>
                   Showing {runs.length} run{runs.length === 1 ? '' : 's'}.
                 </span>
@@ -455,9 +455,9 @@ function RunCounters({ run }: { run: KbRunDetail }) {
   return (
     <dl className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
       {items.map((item) => (
-        <div key={item.label} className="rounded-lg border border-slate-200 bg-white px-3 py-2">
-          <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">{item.label}</dt>
-          <dd className="mt-0.5 text-sm font-semibold text-slate-800">{item.value}</dd>
+        <div key={item.label} className="rounded-lg border border-line bg-surface px-3 py-2">
+          <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-subtle">{item.label}</dt>
+          <dd className="mt-0.5 text-sm font-semibold text-ink">{item.value}</dd>
         </div>
       ))}
     </dl>
@@ -466,12 +466,12 @@ function RunCounters({ run }: { run: KbRunDetail }) {
 
 function RunErrorList({ errors }: { errors: KbRunErrorEntry[] }) {
   if (errors.length === 0) {
-    return <p className="text-xs text-slate-500">No errors were stored for this run.</p>;
+    return <p className="text-xs text-ink-muted">No errors were stored for this run.</p>;
   }
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+    <div className="overflow-x-auto rounded-lg border border-line bg-surface">
       <table className="w-full min-w-[560px] text-left text-xs">
-        <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+        <thead className="bg-surface-muted text-[10px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
           <tr>
             <th className="px-3 py-2">Stage</th>
             <th className="px-3 py-2">Code</th>
@@ -480,14 +480,14 @@ function RunErrorList({ errors }: { errors: KbRunErrorEntry[] }) {
             <th className="px-3 py-2">At</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-line-subtle">
           {errors.map((entry, index) => (
             <tr key={`${entry.code ?? 'error'}-${index}`} className="align-top">
-              <td className="px-3 py-2 text-slate-600">{entry.stage ?? '—'}</td>
-              <td className="px-3 py-2 font-mono text-slate-700">{entry.code ?? '—'}</td>
-              <td className="px-3 py-2 text-slate-600">{entry.message ?? '—'}</td>
-              <td className="max-w-[220px] break-all px-3 py-2 font-mono text-slate-500">{entry.url ?? '—'}</td>
-              <td className="px-3 py-2 text-slate-500">{entry.at ?? '—'}</td>
+              <td className="px-3 py-2 text-ink-soft">{entry.stage ?? '—'}</td>
+              <td className="px-3 py-2 font-mono text-ink-soft">{entry.code ?? '—'}</td>
+              <td className="px-3 py-2 text-ink-soft">{entry.message ?? '—'}</td>
+              <td className="max-w-[220px] break-all px-3 py-2 font-mono text-ink-muted">{entry.url ?? '—'}</td>
+              <td className="px-3 py-2 text-ink-muted">{entry.at ?? '—'}</td>
             </tr>
           ))}
         </tbody>
@@ -498,20 +498,20 @@ function RunErrorList({ errors }: { errors: KbRunErrorEntry[] }) {
 
 function RunDetailCard({ run, onClose }: { run: KbRunDetail; onClose: () => void }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+    <div className="rounded-xl border border-line bg-surface-muted/70 p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="font-display text-sm font-bold text-slate-900">
+          <h3 className="font-display text-sm font-bold text-ink">
             Run details · {run.source_name ? normalizeLegacyBrandText(run.source_name) : 'Unknown source'}
           </h3>
-          <p className="mt-0.5 font-mono text-[11px] text-slate-400">{run.id}</p>
+          <p className="mt-0.5 font-mono text-[11px] text-ink-subtle">{run.id}</p>
         </div>
         <Button variant="ghost" size="sm" onClick={onClose}>
           <X className="h-3.5 w-3.5" aria-hidden="true" /> Close
         </Button>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
         <RunStatusBadge status={run.status} />
         <span>Trigger: {run.trigger_type}</span>
         <span>Created: {formatTimestamp(run.created_at)}</span>
@@ -530,7 +530,7 @@ function RunDetailCard({ run, onClose }: { run: KbRunDetail; onClose: () => void
       </div>
 
       <div className="mt-3">
-        <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+        <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
           Stored errors ({run.error_count})
         </p>
         <RunErrorList errors={run.errors} />
@@ -671,10 +671,10 @@ export function DocumentsPanel() {
       </Notice>
 
       <Card className="overflow-hidden">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line-subtle px-5 py-4 sm:px-6">
           <div>
-            <h2 className="font-display text-base font-bold text-slate-900">Discovered documents</h2>
-            <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+            <h2 className="font-display text-base font-bold text-ink">Discovered documents</h2>
+            <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
               Stored documents and version metadata from Supabase, newest first, in pages of {DOCUMENT_PAGE_SIZE}.
             </p>
           </div>
@@ -773,9 +773,9 @@ export function DocumentsPanel() {
             />
           ) : documents.length > 0 ? (
             <>
-              <div className="overflow-x-auto rounded-xl border border-slate-200">
+              <div className="overflow-x-auto rounded-xl border border-line">
                 <table className="w-full min-w-[900px] text-left text-sm">
-                  <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                  <thead className="bg-surface-muted text-[11px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
                     <tr>
                       <th className="px-4 py-3">Document</th>
                       <th className="px-4 py-3">Source</th>
@@ -786,38 +786,38 @@ export function DocumentsPanel() {
                       <th className="px-4 py-3">Versions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-line-subtle">
                     {documents.map((doc) => (
                       <tr key={doc.id} className="align-top">
                         <td className="max-w-[320px] px-4 py-3.5">
-                          <p className="break-words font-semibold text-slate-800">
+                          <p className="break-words font-semibold text-ink">
                             {doc.title || doc.path}
                           </p>
-                          <p className="mt-0.5 break-all font-mono text-[11px] text-slate-400">{doc.url}</p>
+                          <p className="mt-0.5 break-all font-mono text-[11px] text-ink-subtle">{doc.url}</p>
                         </td>
-                        <td className="px-4 py-3.5 text-xs text-slate-600">
+                        <td className="px-4 py-3.5 text-xs text-ink-soft">
                           {doc.source_name ? normalizeLegacyBrandText(doc.source_name) : 'Unknown source'}
                         </td>
                         <td className="px-4 py-3.5">
                           <DocumentStatusBadge status={doc.status} />
                           {doc.last_refresh_failed_at ? (
-                            <p className="mt-1 text-[11px] leading-snug text-amber-700">
+                            <p className="mt-1 text-[11px] leading-snug text-warn-strong">
                               Refresh failed
                               {doc.last_refresh_error_code ? `: ${doc.last_refresh_error_code}` : ''} at{' '}
                               {formatTimestamp(doc.last_refresh_failed_at)}
                             </p>
                           ) : null}
                         </td>
-                        <td className="px-4 py-3.5 font-mono text-xs text-slate-600">
+                        <td className="px-4 py-3.5 font-mono text-xs text-ink-soft">
                           {doc.last_http_status ?? '—'}
                         </td>
-                        <td className="px-4 py-3.5 text-xs text-slate-500">
+                        <td className="px-4 py-3.5 text-xs text-ink-muted">
                           {formatTimestamp(doc.last_fetched_at)}
                         </td>
-                        <td className="px-4 py-3.5 text-xs leading-relaxed text-slate-600">
+                        <td className="px-4 py-3.5 text-xs leading-relaxed text-ink-soft">
                           {doc.latest_version ? (
                             <>
-                              <span className="font-semibold text-slate-800">
+                              <span className="font-semibold text-ink">
                                 v{doc.latest_version.version_number}
                               </span>{' '}
                               · {doc.latest_version.chunk_count} chunk
@@ -850,7 +850,7 @@ export function DocumentsPanel() {
                 </table>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
                 <span>
                   Showing {documents.length} document{documents.length === 1 ? '' : 's'}.
                 </span>
@@ -892,16 +892,16 @@ function DocumentVersionsCard({
 }) {
   const info = header ?? doc;
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+    <div className="rounded-xl border border-line bg-surface-muted/70 p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="font-display text-sm font-bold text-slate-900">Document versions</h3>
-          <p className="mt-0.5 break-words text-sm font-semibold text-slate-800">{info.title || info.path}</p>
+          <h3 className="font-display text-sm font-bold text-ink">Document versions</h3>
+          <p className="mt-0.5 break-words text-sm font-semibold text-ink">{info.title || info.path}</p>
           <a
             href={info.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-0.5 inline-block break-all font-mono text-[11px] text-brand-700 hover:underline"
+            className="mt-0.5 inline-block break-all font-mono text-[11px] text-accent hover:underline"
           >
             {info.url}
           </a>
@@ -911,31 +911,31 @@ function DocumentVersionsCard({
         </Button>
       </div>
 
-      <div className="mt-3 grid gap-2 text-xs text-slate-500 sm:grid-cols-3">
+      <div className="mt-3 grid gap-2 text-xs text-ink-muted sm:grid-cols-3">
         <p>
-          <span className="font-semibold text-slate-700">Status:</span> {info.status}
+          <span className="font-semibold text-ink-soft">Status:</span> {info.status}
         </p>
         <p>
-          <span className="font-semibold text-slate-700">Last HTTP status:</span> {info.last_http_status ?? '—'}
+          <span className="font-semibold text-ink-soft">Last HTTP status:</span> {info.last_http_status ?? '—'}
         </p>
         <p>
-          <span className="font-semibold text-slate-700">First seen:</span> {formatTimestamp(doc.first_seen_at)}
+          <span className="font-semibold text-ink-soft">First seen:</span> {formatTimestamp(doc.first_seen_at)}
         </p>
         <p>
-          <span className="font-semibold text-slate-700">Last fetched:</span>{' '}
+          <span className="font-semibold text-ink-soft">Last fetched:</span>{' '}
           {formatTimestamp(info.last_fetched_at)}
         </p>
         <p>
-          <span className="font-semibold text-slate-700">Last success:</span>{' '}
+          <span className="font-semibold text-ink-soft">Last success:</span>{' '}
           {formatTimestamp(info.last_success_at)}
         </p>
         <p>
-          <span className="font-semibold text-slate-700">Document id:</span>{' '}
+          <span className="font-semibold text-ink-soft">Document id:</span>{' '}
           <span className="font-mono text-[11px]">{doc.id}</span>
         </p>
         {info.last_refresh_failed_at ? (
           <p className="sm:col-span-3">
-            <span className="font-semibold text-amber-700">Last refresh failure:</span>{' '}
+            <span className="font-semibold text-warn-strong">Last refresh failure:</span>{' '}
             {info.last_refresh_error_code ?? 'error'} at {formatTimestamp(info.last_refresh_failed_at)}. The last
             successful status and stored version are kept. A stored version is still available.
           </p>
@@ -944,8 +944,8 @@ function DocumentVersionsCard({
 
       <div className="mt-4">
         {loading ? (
-          <p className="flex items-center gap-2 text-xs font-medium text-slate-500">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-brand-600" aria-hidden="true" />
+          <p className="flex items-center gap-2 text-xs font-medium text-ink-muted">
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" aria-hidden="true" />
             Loading versions…
           </p>
         ) : error ? (
@@ -953,13 +953,13 @@ function DocumentVersionsCard({
             {error}
           </Notice>
         ) : versions.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-slate-200 bg-white px-3 py-4 text-xs text-slate-500">
+          <p className="rounded-lg border border-dashed border-line bg-surface px-3 py-4 text-xs text-ink-muted">
             No stored versions yet. Version metadata appears here after a real ingestion run stores cleaned text.
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+          <div className="overflow-x-auto rounded-lg border border-line bg-surface">
             <table className="w-full min-w-[820px] text-left text-xs">
-              <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+              <thead className="bg-surface-muted text-[10px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
                 <tr>
                   <th className="px-3 py-2">Version</th>
                   <th className="px-3 py-2">HTTP</th>
@@ -972,20 +972,20 @@ function DocumentVersionsCard({
                   <th className="px-3 py-2">Run</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line-subtle">
                 {versions.map((version) => (
                   <tr key={version.id} className="align-top">
-                    <td className="px-3 py-2 font-semibold text-slate-700">v{version.version_number}</td>
-                    <td className="px-3 py-2 font-mono text-slate-600">{version.http_status}</td>
-                    <td className="px-3 py-2 text-slate-600">{version.language}</td>
-                    <td className="px-3 py-2 text-slate-600">{version.word_count}</td>
-                    <td className="px-3 py-2 text-slate-600">{version.char_count}</td>
-                    <td className="px-3 py-2 font-mono text-slate-500" title={version.content_sha256}>
+                    <td className="px-3 py-2 font-semibold text-ink-soft">v{version.version_number}</td>
+                    <td className="px-3 py-2 font-mono text-ink-soft">{version.http_status}</td>
+                    <td className="px-3 py-2 text-ink-soft">{version.language}</td>
+                    <td className="px-3 py-2 text-ink-soft">{version.word_count}</td>
+                    <td className="px-3 py-2 text-ink-soft">{version.char_count}</td>
+                    <td className="px-3 py-2 font-mono text-ink-muted" title={version.content_sha256}>
                       {version.content_sha256.slice(0, 12)}…
                     </td>
-                    <td className="px-3 py-2 text-slate-500">{formatTimestamp(version.fetched_at)}</td>
-                    <td className="px-3 py-2 text-slate-500">{formatTimestamp(version.created_at)}</td>
-                    <td className="px-3 py-2 font-mono text-[11px] text-slate-500" title={version.run_id ?? undefined}>
+                    <td className="px-3 py-2 text-ink-muted">{formatTimestamp(version.fetched_at)}</td>
+                    <td className="px-3 py-2 text-ink-muted">{formatTimestamp(version.created_at)}</td>
+                    <td className="px-3 py-2 font-mono text-[11px] text-ink-muted" title={version.run_id ?? undefined}>
                       {version.run_id ? `${version.run_id.slice(0, 8)}…` : '—'}
                     </td>
                   </tr>
@@ -1043,10 +1043,10 @@ export function ErrorsPanel() {
       </Notice>
 
       <Card className="overflow-hidden">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line-subtle px-5 py-4 sm:px-6">
           <div>
-            <h2 className="font-display text-base font-bold text-slate-900">Ingestion errors</h2>
-            <p className="mt-0.5 max-w-2xl text-xs leading-relaxed text-slate-500">
+            <h2 className="font-display text-base font-bold text-ink">Ingestion errors</h2>
+            <p className="mt-0.5 max-w-2xl text-xs leading-relaxed text-ink-muted">
               Stored run errors and failed documents from Supabase. Use the row limit to load fewer or more records.
             </p>
           </div>
@@ -1101,18 +1101,18 @@ export function ErrorsPanel() {
             <>
               <section aria-label="Run errors">
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <h3 className="font-display text-sm font-bold text-slate-900">
+                  <h3 className="font-display text-sm font-bold text-ink">
                     Run errors ({runErrors.length})
                   </h3>
                 </div>
                 {runErrors.length === 0 ? (
-                  <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50/60 px-3 py-4 text-xs text-slate-500">
+                  <p className="rounded-lg border border-dashed border-line bg-surface-muted/60 px-3 py-4 text-xs text-ink-muted">
                     No stored run errors in the loaded rows.
                   </p>
                 ) : (
-                  <div className="overflow-x-auto rounded-xl border border-slate-200">
+                  <div className="overflow-x-auto rounded-xl border border-line">
                     <table className="w-full min-w-[900px] text-left text-xs">
-                      <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                      <thead className="bg-surface-muted text-[10px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
                         <tr>
                           <th className="px-3 py-2">Source</th>
                           <th className="px-3 py-2">Run status</th>
@@ -1123,22 +1123,22 @@ export function ErrorsPanel() {
                           <th className="px-3 py-2">At</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-line-subtle">
                         {runErrors.map((row, index) => (
                           <tr key={`${row.run_id}-${index}`} className="align-top">
-                            <td className="px-3 py-2.5 text-slate-700">
+                            <td className="px-3 py-2.5 text-ink-soft">
                               {row.source_name ? normalizeLegacyBrandText(row.source_name) : 'Unknown source'}
                             </td>
                             <td className="px-3 py-2.5">
                               <RunStatusBadge status={row.run_status} />
                             </td>
-                            <td className="px-3 py-2.5 text-slate-600">{row.error.stage ?? '—'}</td>
-                            <td className="px-3 py-2.5 font-mono text-slate-700">{row.error.code ?? '—'}</td>
-                            <td className="max-w-[260px] px-3 py-2.5 text-slate-600">{row.error.message ?? '—'}</td>
-                            <td className="max-w-[220px] break-all px-3 py-2.5 font-mono text-slate-500">
+                            <td className="px-3 py-2.5 text-ink-soft">{row.error.stage ?? '—'}</td>
+                            <td className="px-3 py-2.5 font-mono text-ink-soft">{row.error.code ?? '—'}</td>
+                            <td className="max-w-[260px] px-3 py-2.5 text-ink-soft">{row.error.message ?? '—'}</td>
+                            <td className="max-w-[220px] break-all px-3 py-2.5 font-mono text-ink-muted">
                               {row.error.url ?? '—'}
                             </td>
-                            <td className="px-3 py-2.5 text-slate-500">{row.error.at ?? '—'}</td>
+                            <td className="px-3 py-2.5 text-ink-muted">{row.error.at ?? '—'}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -1149,18 +1149,18 @@ export function ErrorsPanel() {
 
               <section aria-label="Failed documents">
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <h3 className="font-display text-sm font-bold text-slate-900">
+                  <h3 className="font-display text-sm font-bold text-ink">
                     Failed documents ({failedDocs.length})
                   </h3>
                 </div>
                 {failedDocs.length === 0 ? (
-                  <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50/60 px-3 py-4 text-xs text-slate-500">
+                  <p className="rounded-lg border border-dashed border-line bg-surface-muted/60 px-3 py-4 text-xs text-ink-muted">
                     No failed documents in the loaded rows.
                   </p>
                 ) : (
-                  <div className="overflow-x-auto rounded-xl border border-slate-200">
+                  <div className="overflow-x-auto rounded-xl border border-line">
                     <table className="w-full min-w-[720px] text-left text-xs">
-                      <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                      <thead className="bg-surface-muted text-[10px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
                         <tr>
                           <th className="px-3 py-2">Source</th>
                           <th className="px-3 py-2">Path</th>
@@ -1170,22 +1170,22 @@ export function ErrorsPanel() {
                           <th className="px-3 py-2">Updated</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-line-subtle">
                         {failedDocs.map((doc) => (
                           <tr key={doc.id} className="align-top">
-                            <td className="px-3 py-2.5 text-slate-700">
+                            <td className="px-3 py-2.5 text-ink-soft">
                               {doc.source_name ? normalizeLegacyBrandText(doc.source_name) : 'Unknown source'}
                             </td>
                             <td className="max-w-[280px] px-3 py-2.5">
-                              <p className="break-all font-mono text-slate-600">{doc.path}</p>
-                              <p className="mt-0.5 break-all font-mono text-[10px] text-slate-400">{doc.url}</p>
+                              <p className="break-all font-mono text-ink-soft">{doc.path}</p>
+                              <p className="mt-0.5 break-all font-mono text-[10px] text-ink-subtle">{doc.url}</p>
                             </td>
                             <td className="px-3 py-2.5">
                               <DocumentStatusBadge status={doc.status} />
                             </td>
-                            <td className="px-3 py-2.5 font-mono text-slate-600">{doc.last_http_status ?? '—'}</td>
-                            <td className="px-3 py-2.5 text-slate-500">{formatTimestamp(doc.last_fetched_at)}</td>
-                            <td className="px-3 py-2.5 text-slate-500">{formatTimestamp(doc.updated_at)}</td>
+                            <td className="px-3 py-2.5 font-mono text-ink-soft">{doc.last_http_status ?? '—'}</td>
+                            <td className="px-3 py-2.5 text-ink-muted">{formatTimestamp(doc.last_fetched_at)}</td>
+                            <td className="px-3 py-2.5 text-ink-muted">{formatTimestamp(doc.updated_at)}</td>
                           </tr>
                         ))}
                       </tbody>

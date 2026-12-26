@@ -60,7 +60,7 @@ import { OFFICIAL_BIS_URL } from '../data/notices';
 import { cn } from '../lib/cn';
 
 const INPUT_CLASS =
-  'h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 shadow-sm shadow-slate-900/[0.02] transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10';
+  'h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-ink shadow-sm shadow-black/[0.02] transition placeholder:text-ink-subtle focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10';
 
 const WIZARD_STEPS: { number: 1 | 2 | 3; title: string; helper: string }[] = [
   { number: 1, title: 'Product', helper: 'Name and broad area' },
@@ -108,12 +108,12 @@ function Section({
   return (
     <section>
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-accent ring-1 ring-brand-soft-line">
           <Icon className="h-4 w-4" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="font-display text-base font-bold text-slate-900">{title}</h3>
-          {description ? <p className="mt-1 text-xs leading-relaxed text-slate-500">{description}</p> : null}
+          <h3 className="font-display text-base font-bold text-ink">{title}</h3>
+          {description ? <p className="mt-1 text-xs leading-relaxed text-ink-muted">{description}</p> : null}
         </div>
       </div>
       <div className="mt-4">{children}</div>
@@ -389,13 +389,13 @@ export function CertificationPage() {
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
         <div className="min-w-0 space-y-6">
           <Card className="overflow-hidden">
-            <div className="border-b border-slate-100 bg-gradient-to-br from-white via-white to-brand-50/40 p-5 sm:p-6">
+            <div className="border-b border-line-subtle bg-gradient-to-br from-surface via-surface to-brand-soft/40 p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-600">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
                     Guidance wizard
                   </p>
-                  <h2 className="mt-1 font-display text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
+                  <h2 className="mt-1 font-display text-lg font-extrabold tracking-tight text-ink sm:text-xl">
                     Tell us about the product
                   </h2>
                 </div>
@@ -413,8 +413,8 @@ export function CertificationPage() {
                       className={cn(
                         'flex items-start gap-2.5 rounded-xl border px-3 py-2.5',
                         active
-                          ? 'border-brand-200 bg-white shadow-sm shadow-brand-950/[0.03]'
-                          : 'border-slate-200/70 bg-white/60',
+                          ? 'border-brand-soft-line bg-surface shadow-sm shadow-brand-950/[0.03]'
+                          : 'border-line/70 bg-surface/60',
                       )}
                     >
                       <span
@@ -424,14 +424,14 @@ export function CertificationPage() {
                             ? 'bg-emerald-500 text-white'
                             : active
                               ? 'bg-brand-600 text-white'
-                              : 'bg-slate-100 text-slate-500',
+                              : 'bg-surface-inset text-ink-muted',
                         )}
                       >
                         {complete ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : item.number}
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-xs font-bold text-slate-800">{item.title}</span>
-                        <span className="mt-0.5 block text-[11px] leading-snug text-slate-400">
+                        <span className="block text-xs font-bold text-ink">{item.title}</span>
+                        <span className="mt-0.5 block text-[11px] leading-snug text-ink-subtle">
                           {item.helper}
                         </span>
                       </span>
@@ -445,10 +445,10 @@ export function CertificationPage() {
               {step === 1 ? (
                 <>
                   <div>
-                    <label htmlFor="guidance-product-name" className="text-sm font-semibold text-slate-800">
+                    <label htmlFor="guidance-product-name" className="text-sm font-semibold text-ink">
                       Product name <span className="text-rose-500">*</span>
                     </label>
-                    <p className="mt-0.5 text-xs text-slate-500">
+                    <p className="mt-0.5 text-xs text-ink-muted">
                       Use a short name. Do not include personal or confidential details.
                     </p>
                     <input
@@ -463,7 +463,7 @@ export function CertificationPage() {
                   </div>
 
                   <div>
-                    <label htmlFor="guidance-product-category" className="text-sm font-semibold text-slate-800">
+                    <label htmlFor="guidance-product-category" className="text-sm font-semibold text-ink">
                       Broad product category <span className="text-rose-500">*</span>
                     </label>
                     <select
@@ -481,14 +481,14 @@ export function CertificationPage() {
                       ))}
                     </select>
                     {selectedCategory ? (
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+                      <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
                         {selectedCategory.helper}
                       </p>
                     ) : null}
                   </div>
 
-                  <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-3.5 text-xs leading-relaxed text-slate-500">
-                    <span className="font-semibold text-slate-700">No guessing from a broad category.</span> A
+                  <div className="rounded-xl border border-dashed border-line bg-surface-muted/70 p-3.5 text-xs leading-relaxed text-ink-muted">
+                    <span className="font-semibold text-ink-soft">No guessing from a broad category.</span> A
                     category only helps find general guidance and catalogue records to review. It does not decide
                     that a scheme or standard applies to your product.
                   </div>
@@ -498,7 +498,7 @@ export function CertificationPage() {
               {step === 2 ? (
                 <>
                   <div>
-                    <label htmlFor="guidance-role" className="text-sm font-semibold text-slate-800">
+                    <label htmlFor="guidance-role" className="text-sm font-semibold text-ink">
                       Your role <span className="text-rose-500">*</span>
                     </label>
                     <select
@@ -514,12 +514,12 @@ export function CertificationPage() {
                       ))}
                     </select>
                     {selectedRole ? (
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-500">{selectedRole.helper}</p>
+                      <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{selectedRole.helper}</p>
                     ) : null}
                   </div>
 
                   <div>
-                    <label htmlFor="guidance-market" className="text-sm font-semibold text-slate-800">
+                    <label htmlFor="guidance-market" className="text-sm font-semibold text-ink">
                       Intended market <span className="text-rose-500">*</span>
                     </label>
                     <select
@@ -537,12 +537,12 @@ export function CertificationPage() {
                       ))}
                     </select>
                     {selectedMarket ? (
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-500">{selectedMarket.helper}</p>
+                      <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{selectedMarket.helper}</p>
                     ) : null}
                   </div>
 
-                  <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-3.5 text-xs leading-relaxed text-slate-500">
-                    <span className="font-semibold text-slate-700">Limited role coverage.</span> The original
+                  <div className="rounded-xl border border-dashed border-line bg-surface-muted/70 p-3.5 text-xs leading-relaxed text-ink-muted">
+                    <span className="font-semibold text-ink-soft">Limited role coverage.</span> The original
                     guides describe manufacturer routes, a limited overseas manufacturer route, and Hallmarking
                     information for jewellers and retailers. The wizard reports insufficient information instead
                     of guessing for other roles or markets.
@@ -553,7 +553,7 @@ export function CertificationPage() {
               {step === 3 ? (
                 <>
                   <div>
-                    <label htmlFor="guidance-status" className="text-sm font-semibold text-slate-800">
+                    <label htmlFor="guidance-status" className="text-sm font-semibold text-ink">
                       Existing certification status <span className="text-rose-500">*</span>
                     </label>
                     <select
@@ -571,15 +571,15 @@ export function CertificationPage() {
                       ))}
                     </select>
                     {selectedStatus ? (
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-500">{selectedStatus.helper}</p>
+                      <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{selectedStatus.helper}</p>
                     ) : null}
                   </div>
 
                   <fieldset>
-                    <legend className="text-sm font-semibold text-slate-800">
+                    <legend className="text-sm font-semibold text-ink">
                       What guidance do you need? <span className="text-rose-500">*</span>
                     </legend>
-                    <p className="mt-0.5 text-xs text-slate-500">
+                    <p className="mt-0.5 text-xs text-ink-muted">
                       Choose the sections you want to see first. Limitations and items to confirm with BIS always
                       stay visible.
                     </p>
@@ -592,19 +592,19 @@ export function CertificationPage() {
                             className={cn(
                               'flex cursor-pointer items-start gap-2.5 rounded-xl border px-3.5 py-3 transition',
                               checked
-                                ? 'border-brand-200 bg-brand-50/50'
-                                : 'border-slate-200 bg-white hover:border-slate-300',
+                                ? 'border-brand-soft-line bg-brand-soft/50'
+                                : 'border-line bg-surface hover:border-line-strong',
                             )}
                           >
                             <input
                               type="checkbox"
                               checked={checked}
                               onChange={() => toggleNeed(option.id)}
-                              className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-brand-600 accent-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                              className="mt-0.5 h-4 w-4 shrink-0 rounded border-line-strong text-accent accent-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                             />
                             <span className="min-w-0">
-                              <span className="block text-xs font-bold text-slate-800">{option.label}</span>
-                              <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">
+                              <span className="block text-xs font-bold text-ink">{option.label}</span>
+                              <span className="mt-0.5 block text-[11px] leading-snug text-ink-muted">
                                 {option.helper}
                               </span>
                             </span>
@@ -615,8 +615,8 @@ export function CertificationPage() {
                   </fieldset>
 
                   {catalogueLoading ? (
-                    <p className="flex items-center gap-2 text-xs text-slate-500">
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-brand-600" aria-hidden="true" />
+                    <p className="flex items-center gap-2 text-xs text-ink-muted">
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" aria-hidden="true" />
                       Loading the limited verified catalogue…
                     </p>
                   ) : catalogueError ? (
@@ -633,7 +633,7 @@ export function CertificationPage() {
                       until the catalogue loads.
                     </Notice>
                   ) : (
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-ink-muted">
                       {standards.length} published catalogue records are available for broad category matching.
                     </p>
                   )}
@@ -641,12 +641,12 @@ export function CertificationPage() {
               ) : null}
 
               {stepError ? (
-                <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50/70 px-3.5 py-2.5 text-sm font-medium text-rose-700">
+                <p role="alert" className="rounded-xl border border-danger-line bg-danger-soft/70 px-3.5 py-2.5 text-sm font-medium text-danger-strong">
                   {stepError}
                 </p>
               ) : null}
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line-subtle pt-4">
                 <div>
                   {step > 1 ? (
                     <Button variant="secondary" onClick={goToPreviousStep}>
@@ -680,13 +680,13 @@ export function CertificationPage() {
 
           {result ? (
             <Card className="overflow-hidden">
-              <div className="border-b border-slate-100 bg-gradient-to-br from-white via-white to-brand-50/40 p-5 sm:p-6">
+              <div className="border-b border-line-subtle bg-gradient-to-br from-surface via-surface to-brand-soft/40 p-5 sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-600">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
                       Guidance result
                     </p>
-                    <h2 className="mt-1 font-display text-xl font-extrabold tracking-tight text-slate-900">
+                    <h2 className="mt-1 font-display text-xl font-extrabold tracking-tight text-ink">
                       {form.productName.trim() || 'Product'} — certification guidance
                     </h2>
                     <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -702,7 +702,7 @@ export function CertificationPage() {
                       : 'Limited information'}
                   </Badge>
                 </div>
-                <p className="mt-4 max-w-3xl text-sm leading-relaxed text-slate-600">{result.summary}</p>
+                <p className="mt-4 max-w-3xl text-sm leading-relaxed text-ink-soft">{result.summary}</p>
 
                 {!result.sufficient ? (
                   <Notice
@@ -727,7 +727,7 @@ export function CertificationPage() {
                     description="Routes supported by the verified guides for the information you gave."
                   >
                     {result.schemes.length === 0 ? (
-                      <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-4 text-sm text-slate-500">
+                      <p className="rounded-xl border border-dashed border-line bg-surface-muted/70 p-4 text-sm text-ink-muted">
                         No scheme is shown because the verified guides do not support a route for this
                         combination. Check the official BIS website or ask the AI Assistant for general
                         information.
@@ -735,13 +735,13 @@ export function CertificationPage() {
                     ) : (
                       <ul className="space-y-3">
                         {result.schemes.map((item) => (
-                          <li key={item.id} className="rounded-xl border border-slate-200 bg-white p-4">
+                          <li key={item.id} className="rounded-xl border border-line bg-surface p-4">
                             <div className="flex flex-wrap items-start justify-between gap-2">
-                              <h4 className="font-display text-sm font-bold text-slate-900">{item.name}</h4>
+                              <h4 className="font-display text-sm font-bold text-ink">{item.name}</h4>
                               <Badge tone="saffron">Potentially relevant</Badge>
                             </div>
-                            <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{item.why}</p>
-                            <p className="mt-2 text-xs text-slate-400">Source guide: {item.guideTitle}</p>
+                            <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{item.why}</p>
+                            <p className="mt-2 text-xs text-ink-subtle">Source guide: {item.guideTitle}</p>
                           </li>
                         ))}
                       </ul>
@@ -756,24 +756,24 @@ export function CertificationPage() {
                     description="Records from the limited verified catalogue. A category match is only a starting point for review."
                   >
                     {result.standards.length === 0 ? (
-                      <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-4 text-sm text-slate-500">
+                      <div className="rounded-xl border border-dashed border-line bg-surface-muted/70 p-4 text-sm text-ink-muted">
                         <p>
                           No published catalogue record matched this broad category, or catalogue data was not
                           available when guidance was generated.
                         </p>
                         <Link
                           to="/app/standards"
-                          className="mt-2 inline-flex items-center gap-1.5 rounded text-sm font-semibold text-brand-700 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                          className="mt-2 inline-flex items-center gap-1.5 rounded text-sm font-semibold text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                         >
                           Search the limited catalogue <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                       </div>
                     ) : (
                       <>
-                        <p className="mb-3 text-xs leading-relaxed text-slate-500">{result.standardsNotice}</p>
+                        <p className="mb-3 text-xs leading-relaxed text-ink-muted">{result.standardsNotice}</p>
                         <ul className="space-y-3">
                           {result.standards.map(({ standard, reason }) => (
-                            <li key={standard.id} className="rounded-xl border border-slate-200 bg-white p-4">
+                            <li key={standard.id} className="rounded-xl border border-line bg-surface p-4">
                               <div className="flex flex-wrap items-center gap-2">
                                 <span className="rounded-md bg-brand-600 px-2 py-1 font-mono text-[11px] font-bold text-white">
                                   {standard.is_number}
@@ -785,23 +785,23 @@ export function CertificationPage() {
                                   {STANDARD_STATUS_LABELS[standard.standard_status]}
                                 </Badge>
                               </div>
-                              <h4 className="mt-2 font-display text-sm font-bold text-slate-900">
+                              <h4 className="mt-2 font-display text-sm font-bold text-ink">
                                 {standard.title}
                               </h4>
-                              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                              <p className="mt-1.5 text-xs leading-relaxed text-ink-soft">
                                 {standard.description}
                               </p>
-                              <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-500">
+                              <p className="mt-2 rounded-lg bg-surface-muted px-3 py-2 text-xs leading-relaxed text-ink-muted">
                                 {reason}
                               </p>
-                              <p className="mt-2 text-[11px] text-slate-400">
+                              <p className="mt-2 text-[11px] text-ink-subtle">
                                 Last verified: {formatVerifiedDate(standard.last_verified_at)}. Lifecycle status
                                 recorded on the BIS portal; catalogue visibility is separate.
                               </p>
                               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold">
                                 <Link
                                   to={`/app/standards/${standard.id}`}
-                                  className="rounded text-brand-700 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                                  className="rounded text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                                 >
                                   View details
                                 </Link>
@@ -809,13 +809,13 @@ export function CertificationPage() {
                                   href={standard.official_reference_url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 rounded text-brand-700 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                                  className="inline-flex items-center gap-1 rounded text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                                 >
                                   Official BIS page <ExternalLink className="h-3 w-3" aria-hidden="true" />
                                 </a>
                                 <Link
                                   to={assistantHrefForStandard(standard)}
-                                  className="inline-flex items-center gap-1 rounded text-brand-700 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                                  className="inline-flex items-center gap-1 rounded text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                                 >
                                   <Sparkles className="h-3 w-3" aria-hidden="true" /> Ask AI
                                 </Link>
@@ -835,7 +835,7 @@ export function CertificationPage() {
                     description="General steps from the original guides. Confirm the current order, forms, and requirements on the official BIS pages."
                   >
                     {result.steps.length === 0 ? (
-                      <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-4 text-sm text-slate-500">
+                      <p className="rounded-xl border border-dashed border-line bg-surface-muted/70 p-4 text-sm text-ink-muted">
                         No step list is shown because no supported route was identified.
                       </p>
                     ) : (
@@ -847,21 +847,21 @@ export function CertificationPage() {
                           if (schemeSteps.length === 0) return null;
                           return (
                             <div key={schemeItem.id}>
-                              <h4 className="text-xs font-bold uppercase tracking-[0.12em] text-slate-400">
+                              <h4 className="text-xs font-bold uppercase tracking-[0.12em] text-ink-subtle">
                                 {schemeItem.name}
                               </h4>
                               <ol className="mt-2.5 space-y-3">
                                 {schemeSteps.map((item, index) => (
                                   <li key={item.id} className="flex items-start gap-3">
-                                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[11px] font-bold text-brand-700 ring-1 ring-brand-100">
+                                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-soft text-[11px] font-bold text-accent ring-1 ring-brand-soft-line">
                                       {index + 1}
                                     </span>
                                     <div className="min-w-0">
-                                      <p className="text-sm font-semibold text-slate-800">{item.title}</p>
-                                      <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+                                      <p className="text-sm font-semibold text-ink">{item.title}</p>
+                                      <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
                                         {item.detail}
                                       </p>
-                                      <p className="mt-1 text-[11px] text-slate-400">
+                                      <p className="mt-1 text-[11px] text-ink-subtle">
                                         Source: {item.sourceGuide}
                                       </p>
                                     </div>
@@ -883,21 +883,21 @@ export function CertificationPage() {
                     description="A personalised preparation checklist from the guides. It is not an official BIS document list. Confirm the current list on the official BIS pages."
                   >
                     {result.checklist.length === 0 ? (
-                      <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-4 text-sm text-slate-500">
+                      <p className="rounded-xl border border-dashed border-line bg-surface-muted/70 p-4 text-sm text-ink-muted">
                         No checklist is shown because no supported route was identified.
                       </p>
                     ) : (
                       <>
                         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-xs font-semibold text-slate-600">
+                          <p className="text-xs font-semibold text-ink-soft">
                             {checkedCount} of {result.checklist.length} items checked
                           </p>
                           {activeSessionId ? (
-                            <span className="text-[11px] text-slate-400">
+                            <span className="text-[11px] text-ink-subtle">
                               Progress saves to your account.
                             </span>
                           ) : (
-                            <span className="text-[11px] text-slate-400">
+                            <span className="text-[11px] text-ink-subtle">
                               Save the session to keep progress across visits.
                             </span>
                           )}
@@ -911,26 +911,26 @@ export function CertificationPage() {
                                   className={cn(
                                     'flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition',
                                     checked
-                                      ? 'border-emerald-200 bg-emerald-50/50'
-                                      : 'border-slate-200 bg-white hover:border-slate-300',
+                                      ? 'border-success-line bg-success-soft/50'
+                                      : 'border-line bg-surface hover:border-line-strong',
                                   )}
                                 >
                                   <input
                                     type="checkbox"
                                     checked={checked}
                                     onChange={() => handleToggleChecklist(item.id)}
-                                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-brand-600 accent-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-line-strong text-accent accent-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                                   />
                                   <span className="min-w-0">
                                     <span
                                       className={cn(
                                         'block text-sm font-semibold',
-                                        checked ? 'text-emerald-900' : 'text-slate-800',
+                                        checked ? 'text-success' : 'text-ink',
                                       )}
                                     >
                                       {item.label}
                                     </span>
-                                    <span className="mt-0.5 block text-xs leading-relaxed text-slate-500">
+                                    <span className="mt-0.5 block text-xs leading-relaxed text-ink-muted">
                                       {item.detail}
                                     </span>
                                   </span>
@@ -940,7 +940,7 @@ export function CertificationPage() {
                           })}
                         </ul>
                         {progressError ? (
-                          <p role="alert" className="mt-3 text-xs font-medium text-rose-600">
+                          <p role="alert" className="mt-3 text-xs font-medium text-danger">
                             {progressError}
                           </p>
                         ) : null}
@@ -962,15 +962,15 @@ export function CertificationPage() {
                             href={link.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex h-full items-start gap-2.5 rounded-xl border border-slate-200 bg-white p-3.5 transition hover:border-brand-200 hover:bg-brand-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                            className="flex h-full items-start gap-2.5 rounded-xl border border-line bg-surface p-3.5 transition hover:border-brand-soft-line hover:bg-brand-soft/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                           >
                             <ExternalLink
-                              className="mt-0.5 h-4 w-4 shrink-0 text-brand-600"
+                              className="mt-0.5 h-4 w-4 shrink-0 text-accent"
                               aria-hidden="true"
                             />
                             <span className="min-w-0">
-                              <span className="block text-xs font-bold text-slate-800">{link.label}</span>
-                              <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">
+                              <span className="block text-xs font-bold text-ink">{link.label}</span>
+                              <span className="mt-0.5 block text-[11px] leading-snug text-ink-muted">
                                 {link.note}
                               </span>
                             </span>
@@ -979,8 +979,8 @@ export function CertificationPage() {
                       ))}
                     </ul>
                     {result.guideReferences.length > 0 ? (
-                      <div className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-3.5">
-                        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                      <div className="mt-4 rounded-xl border border-dashed border-line bg-surface-muted/70 p-3.5">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
                           BIS SmartAssist original guides used
                         </p>
                         <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
@@ -990,7 +990,7 @@ export function CertificationPage() {
                                 href={guide.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 rounded font-semibold text-brand-700 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                                className="inline-flex items-center gap-1 rounded font-semibold text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                               >
                                 {guide.title} <ExternalLink className="h-3 w-3" aria-hidden="true" />
                               </a>
@@ -1008,11 +1008,11 @@ export function CertificationPage() {
                   description="These points always apply, even when optional sections are hidden."
                 >
                   <div className="grid gap-4 md:grid-cols-2">
-                    <div className="rounded-xl border border-saffron-200/70 bg-saffron-50/50 p-4">
-                      <h4 className="text-xs font-bold uppercase tracking-[0.12em] text-saffron-900">
+                    <div className="rounded-xl border border-warn-line/70 bg-warn-soft/50 p-4">
+                      <h4 className="text-xs font-bold uppercase tracking-[0.12em] text-warn-strong">
                         Important limitations
                       </h4>
-                      <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-slate-600">
+                      <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-ink-soft">
                         {result.limitations.map((line) => (
                           <li key={line} className="flex gap-2">
                             <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-saffron-400" aria-hidden="true" />
@@ -1021,11 +1021,11 @@ export function CertificationPage() {
                         ))}
                       </ul>
                     </div>
-                    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-                      <h4 className="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">
+                    <div className="rounded-xl border border-line bg-surface-muted/70 p-4">
+                      <h4 className="text-xs font-bold uppercase tracking-[0.12em] text-ink-muted">
                         Confirm with official BIS sources
                       </h4>
-                      <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-slate-600">
+                      <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-ink-soft">
                         {result.confirmationItems.map((line) => (
                           <li key={line} className="flex gap-2">
                             <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-400" aria-hidden="true" />
@@ -1037,7 +1037,7 @@ export function CertificationPage() {
                   </div>
                 </Section>
 
-                <div className="space-y-3 border-t border-slate-100 pt-5">
+                <div className="space-y-3 border-t border-line-subtle pt-5">
                   {saveError ? (
                     <Notice tone="danger" title="Session not saved">
                       {saveError}
@@ -1072,7 +1072,7 @@ export function CertificationPage() {
                     </Button>
                   </div>
                   {!userId ? (
-                    <p className="text-xs text-slate-500">Sign in to save guidance sessions.</p>
+                    <p className="text-xs text-ink-muted">Sign in to save guidance sessions.</p>
                   ) : null}
                 </div>
               </div>
@@ -1082,17 +1082,17 @@ export function CertificationPage() {
 
         <aside className="space-y-6">
           <Card className="overflow-hidden">
-            <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+            <div className="flex items-center justify-between gap-3 border-b border-line-subtle px-5 py-4">
               <div>
-                <h2 className="font-display text-base font-bold text-slate-900">Saved guidance sessions</h2>
-                <p className="mt-0.5 text-xs text-slate-500">Private to your account. Reopen or delete them here.</p>
+                <h2 className="font-display text-base font-bold text-ink">Saved guidance sessions</h2>
+                <p className="mt-0.5 text-xs text-ink-muted">Private to your account. Reopen or delete them here.</p>
               </div>
               <Badge tone="neutral">{sessions.length}</Badge>
             </div>
             <div className="p-4">
               {sessionsLoading ? (
-                <p className="flex items-center gap-2 px-1 py-3 text-xs text-slate-500">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-brand-600" aria-hidden="true" />
+                <p className="flex items-center gap-2 px-1 py-3 text-xs text-ink-muted">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" aria-hidden="true" />
                   Loading saved sessions…
                 </p>
               ) : sessionsError ? (
@@ -1108,13 +1108,13 @@ export function CertificationPage() {
                   {sessionsError}
                 </Notice>
               ) : sessions.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-4 text-xs leading-relaxed text-slate-500">
+                <div className="rounded-xl border border-dashed border-line bg-surface-muted/70 p-4 text-xs leading-relaxed text-ink-muted">
                   No saved sessions yet. Generate guidance, then select{' '}
-                  <span className="font-semibold text-slate-700">Save guidance</span> to revisit it later and
+                  <span className="font-semibold text-ink-soft">Save guidance</span> to revisit it later and
                   track checklist progress.
                 </div>
               ) : (
-                <ul className="-my-1 divide-y divide-slate-100">
+                <ul className="-my-1 divide-y divide-line-subtle">
                   {sessions.map((session) => {
                     const checklist = Array.isArray(session.result?.checklist)
                       ? session.result.checklist
@@ -1122,7 +1122,7 @@ export function CertificationPage() {
                     const done = checklistProgressCount(checklist, session.checklist_progress);
                     const active = session.id === activeSessionId;
                     return (
-                      <li key={session.id} className={cn('py-3', active && '-mx-2 rounded-xl bg-brand-50/50 px-2')}>
+                      <li key={session.id} className={cn('py-3', active && '-mx-2 rounded-xl bg-brand-soft/50 px-2')}>
                         <div className="flex items-start gap-2">
                           <button
                             type="button"
@@ -1130,13 +1130,13 @@ export function CertificationPage() {
                             className="min-w-0 flex-1 rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                             aria-label={`Open saved guidance for ${session.product_name}`}
                           >
-                            <span className="block truncate text-sm font-semibold text-slate-800 hover:text-brand-700">
+                            <span className="block truncate text-sm font-semibold text-ink hover:text-accent">
                               {session.product_name}
                             </span>
-                            <span className="mt-0.5 block text-[11px] text-slate-400">
+                            <span className="mt-0.5 block text-[11px] text-ink-subtle">
                               {labelForProductCategory(session.product_category)}
                             </span>
-                            <span className="mt-1 block text-[11px] text-slate-500">
+                            <span className="mt-1 block text-[11px] text-ink-muted">
                               Checklist {done}/{checklist.length} · {formatSessionDate(session.updated_at)}
                             </span>
                           </button>
@@ -1145,7 +1145,7 @@ export function CertificationPage() {
                             onClick={() => void handleDeleteSession(session.id)}
                             disabled={deletingId === session.id}
                             aria-label={`Delete saved guidance for ${session.product_name}`}
-                            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 disabled:opacity-50"
+                            className="rounded-lg p-1.5 text-ink-subtle transition hover:bg-danger-soft hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 disabled:opacity-50"
                           >
                             {deletingId === session.id ? (
                               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -1163,22 +1163,22 @@ export function CertificationPage() {
           </Card>
 
           <Card className="p-5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-accent ring-1 ring-brand-soft-line">
               <BadgeCheck className="h-[18px] w-[18px]" aria-hidden="true" />
             </span>
-            <h2 className="mt-4 font-display text-base font-bold text-slate-900">What this wizard covers</h2>
-            <ul className="mt-3 space-y-2 text-xs leading-relaxed text-slate-600">
+            <h2 className="mt-4 font-display text-base font-bold text-ink">What this wizard covers</h2>
+            <ul className="mt-3 space-y-2 text-xs leading-relaxed text-ink-soft">
               <li className="flex gap-2">
-                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
                 Product Certification (ISI mark licence), including the overseas FMCS route where the guide
                 mentions it.
               </li>
               <li className="flex gap-2">
-                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
                 Compulsory Registration Scheme (CRS) for notified electronics and IT goods.
               </li>
               <li className="flex gap-2">
-                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
                 Hallmarking of gold and silver jewellery and artefacts.
               </li>
             </ul>
@@ -1186,7 +1186,7 @@ export function CertificationPage() {
               href={OFFICIAL_BIS_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 inline-flex items-center gap-1.5 rounded text-sm font-semibold text-brand-700 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+              className="mt-4 inline-flex items-center gap-1.5 rounded text-sm font-semibold text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
             >
               Official BIS website <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </a>

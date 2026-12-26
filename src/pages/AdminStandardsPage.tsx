@@ -143,13 +143,13 @@ function AdminAccessDenied({ role, profileUnavailable }: { role: string | null; 
         description="The Standards Catalogue admin page is limited to accounts whose profiles.role is admin."
       />
       <Card className="p-6 text-center sm:p-8">
-        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500 ring-1 ring-slate-200">
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-inset text-ink-muted ring-1 ring-line">
           <Lock className="h-5 w-5" aria-hidden="true" />
         </span>
-        <h2 className="mt-4 font-display text-xl font-extrabold tracking-tight text-slate-900">
+        <h2 className="mt-4 font-display text-xl font-extrabold tracking-tight text-ink">
           This account is not an administrator
         </h2>
-        <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-slate-500">
+        <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-ink-muted">
           Your role comes from your row in the profiles table in Supabase. Database Row Level Security also
           rejects catalogue changes from non-admin accounts.
         </p>
@@ -217,8 +217,8 @@ export function AdminStandardsPage() {
   if (checkingAccess) {
     return (
       <div className="flex min-h-[320px] items-center justify-center">
-        <p className="flex items-center gap-2 text-sm font-medium text-slate-500">
-          <Loader2 className="h-4 w-4 animate-spin text-brand-600" aria-hidden="true" />
+        <p className="flex items-center gap-2 text-sm font-medium text-ink-muted">
+          <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
           Checking admin access…
         </p>
       </div>
@@ -397,9 +397,9 @@ export function AdminStandardsPage() {
 
       {formOpen ? (
         <Card className="p-5 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
-            <h2 className="flex items-center gap-2 font-display text-lg font-bold text-slate-900">
-              <ShieldCheck className="h-5 w-5 text-brand-600" aria-hidden="true" />
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle pb-4">
+            <h2 className="flex items-center gap-2 font-display text-lg font-bold text-ink">
+              <ShieldCheck className="h-5 w-5 text-accent" aria-hidden="true" />
               {editing ? `Edit ${editing.is_number}` : 'Add a catalogue record'}
             </h2>
             <Button variant="ghost" size="sm" onClick={closeForm}>
@@ -518,9 +518,9 @@ export function AdminStandardsPage() {
       ) : null}
 
       {loading ? (
-        <div className="flex min-h-[220px] items-center justify-center rounded-2xl border border-slate-200 bg-white">
-          <p className="flex items-center gap-2 text-sm font-medium text-slate-500">
-            <Loader2 className="h-4 w-4 animate-spin text-brand-600" aria-hidden="true" />
+        <div className="flex min-h-[220px] items-center justify-center rounded-2xl border border-line bg-surface">
+          <p className="flex items-center gap-2 text-sm font-medium text-ink-muted">
+            <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
             Loading catalogue records…
           </p>
         </div>
@@ -546,20 +546,20 @@ export function AdminStandardsPage() {
               Add standard
             </Button>
           }
-          className="bg-white py-14"
+          className="bg-surface py-14"
         />
       ) : (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[980px] border-collapse text-left text-sm">
               <thead>
-                <tr className="bg-slate-50/80">
+                <tr className="bg-surface-muted/80">
                   {['IS number and title', 'Year / Category', 'Status', 'Visibility', 'Last verified', 'Actions'].map(
                     (heading) => (
                       <th
                         key={heading}
                         scope="col"
-                        className="border-b border-slate-200 px-4 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400"
+                        className="border-b border-line px-4 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-subtle"
                       >
                         {heading}
                       </th>
@@ -570,38 +570,38 @@ export function AdminStandardsPage() {
               <tbody>
                 {records.map((record) => (
                   <tr key={record.id} className="align-top">
-                    <td className="border-b border-slate-100 px-4 py-4">
-                      <span className="rounded-md bg-brand-50 px-2 py-1 font-mono text-[11px] font-bold text-brand-700">
+                    <td className="border-b border-line-subtle px-4 py-4">
+                      <span className="rounded-md bg-brand-soft px-2 py-1 font-mono text-[11px] font-bold text-accent">
                         {record.is_number}
                       </span>
-                      <p className="mt-2 max-w-xs font-semibold leading-snug text-slate-800">{record.title}</p>
+                      <p className="mt-2 max-w-xs font-semibold leading-snug text-ink">{record.title}</p>
                       <a
                         href={record.official_reference_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:text-brand-800"
+                        className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:text-accent-strong"
                       >
                         Official BIS page <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                       </a>
                     </td>
-                    <td className="border-b border-slate-100 px-4 py-4 text-slate-600">
+                    <td className="border-b border-line-subtle px-4 py-4 text-ink-soft">
                       <p className="font-semibold">{record.publication_year}</p>
-                      <p className="mt-0.5 text-xs text-slate-400">{record.category}</p>
+                      <p className="mt-0.5 text-xs text-ink-subtle">{record.category}</p>
                     </td>
-                    <td className="border-b border-slate-100 px-4 py-4">
+                    <td className="border-b border-line-subtle px-4 py-4">
                       <Badge tone={record.standard_status === 'published' ? 'success' : 'saffron'}>
                         {STANDARD_STATUS_LABELS[record.standard_status]}
                       </Badge>
                     </td>
-                    <td className="border-b border-slate-100 px-4 py-4">
+                    <td className="border-b border-line-subtle px-4 py-4">
                       <Badge tone={record.review_status === 'published' ? 'success' : 'outline'}>
                         {REVIEW_STATUS_LABELS[record.review_status]}
                       </Badge>
                     </td>
-                    <td className="border-b border-slate-100 px-4 py-4 text-slate-600">
+                    <td className="border-b border-line-subtle px-4 py-4 text-ink-soft">
                       {formatVerifiedDate(record.last_verified_at)}
                     </td>
-                    <td className="border-b border-slate-100 px-4 py-4">
+                    <td className="border-b border-line-subtle px-4 py-4">
                       <div className="flex flex-wrap gap-1.5">
                         <Button variant="secondary" size="sm" onClick={() => openEditForm(record)} disabled={busy !== null}>
                           <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit

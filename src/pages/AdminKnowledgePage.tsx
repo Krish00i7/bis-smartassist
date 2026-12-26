@@ -69,13 +69,13 @@ function AdminAccessDenied({ role, profileUnavailable }: { role: string | null; 
       />
 
       <Card className="p-6 text-center sm:p-8">
-        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500 ring-1 ring-slate-200">
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-inset text-ink-muted ring-1 ring-line">
           <Lock className="h-5 w-5" aria-hidden="true" />
         </span>
-        <h2 className="mt-4 font-display text-xl font-extrabold tracking-tight text-slate-900">
+        <h2 className="mt-4 font-display text-xl font-extrabold tracking-tight text-ink">
           This account is not an administrator
         </h2>
-        <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-slate-500">
+        <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-ink-muted">
           Your role comes from your row in the profiles table in Supabase. This page cannot change it or promote
           any account.
         </p>
@@ -164,8 +164,8 @@ export function AdminKnowledgePage() {
   if (checkingAccess) {
     return (
       <div className="flex min-h-[320px] items-center justify-center">
-        <p className="flex items-center gap-2 text-sm font-medium text-slate-500">
-          <Loader2 className="h-4 w-4 animate-spin text-brand-600" aria-hidden="true" />
+        <p className="flex items-center gap-2 text-sm font-medium text-ink-muted">
+          <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
           Checking admin access…
         </p>
       </div>
@@ -407,7 +407,7 @@ export function AdminKnowledgePage() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Tabs items={TABS} value={tab} onChange={handleTabChange} label="Knowledge Base sections" />
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-ink-muted">
           {sourcesLoading
             ? 'Loading sources…'
             : sourcesError
@@ -431,9 +431,9 @@ export function AdminKnowledgePage() {
               onSourceChanged={refreshSources}
             />
           ) : sourcesLoading ? (
-            <div className="flex min-h-[200px] items-center justify-center rounded-2xl border border-slate-200 bg-white">
-              <p className="flex items-center gap-2 text-sm font-medium text-slate-500">
-                <Loader2 className="h-4 w-4 animate-spin text-brand-600" aria-hidden="true" />
+            <div className="flex min-h-[200px] items-center justify-center rounded-2xl border border-line bg-surface">
+              <p className="flex items-center gap-2 text-sm font-medium text-ink-muted">
+                <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
                 Loading source…
               </p>
             </div>
@@ -451,8 +451,8 @@ export function AdminKnowledgePage() {
           <div className="space-y-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h2 className="font-display text-lg font-extrabold tracking-tight text-slate-900">Sources</h2>
-                <p className="mt-0.5 max-w-2xl text-sm text-slate-500">
+                <h2 className="font-display text-lg font-extrabold tracking-tight text-ink">Sources</h2>
+                <p className="mt-0.5 max-w-2xl text-sm text-ink-muted">
                   Sources hold attribution and review details. Each source needs at least one approved path with all
                   three checks verified before it can be approved. Approval does not start a run automatically.
                 </p>
@@ -521,9 +521,9 @@ export function AdminKnowledgePage() {
             ) : null}
 
             {sourcesLoading ? (
-              <div className="flex min-h-[160px] items-center justify-center rounded-2xl border border-slate-200 bg-white">
-                <p className="flex items-center gap-2 text-sm font-medium text-slate-500">
-                  <Loader2 className="h-4 w-4 animate-spin text-brand-600" aria-hidden="true" />
+              <div className="flex min-h-[160px] items-center justify-center rounded-2xl border border-line bg-surface">
+                <p className="flex items-center gap-2 text-sm font-medium text-ink-muted">
+                  <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
                   Loading sources from Supabase…
                 </p>
               </div>
@@ -537,7 +537,7 @@ export function AdminKnowledgePage() {
                     <Plus className="h-4 w-4" aria-hidden="true" /> Add source
                   </Button>
                 }
-                className="bg-white py-12"
+                className="bg-surface py-12"
               />
             ) : null}
 
@@ -558,8 +558,8 @@ export function AdminKnowledgePage() {
               </div>
             ) : null}
 
-            <p className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-500">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" aria-hidden="true" />
+            <p className="flex items-start gap-2 rounded-xl border border-line bg-surface-muted px-3.5 py-3 text-xs leading-relaxed text-ink-muted">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
               <span>
                 Source records and paths live in Supabase, not in this browser. Delete is blocked when ingestion runs
                 or documents exist. No local drafts are migrated or kept. The worker fetches only approved canonical

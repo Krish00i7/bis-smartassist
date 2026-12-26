@@ -7,27 +7,27 @@ type NoticeTone = 'info' | 'sample' | 'neutral' | 'danger';
 
 const TONES: Record<NoticeTone, { wrap: string; iconWrap: string; title: string; Icon: LucideIcon }> = {
   info: {
-    wrap: 'border-brand-100 bg-brand-50/60 text-slate-600',
-    iconWrap: 'bg-white text-brand-600 ring-brand-100',
-    title: 'text-brand-900',
+    wrap: 'border-brand-soft-line bg-brand-soft/60 text-ink-soft',
+    iconWrap: 'bg-surface text-accent ring-brand-soft-line',
+    title: 'text-accent-strong',
     Icon: Info,
   },
   sample: {
-    wrap: 'border-saffron-200/80 bg-saffron-50/70 text-slate-600',
-    iconWrap: 'bg-white text-saffron-600 ring-saffron-200',
-    title: 'text-saffron-900',
+    wrap: 'border-warn-line/80 bg-warn-soft/70 text-ink-soft',
+    iconWrap: 'bg-surface text-warn ring-warn-line',
+    title: 'text-warn-strong',
     Icon: FlaskConical,
   },
   neutral: {
-    wrap: 'border-slate-200 bg-slate-50 text-slate-600',
-    iconWrap: 'bg-white text-slate-500 ring-slate-200',
-    title: 'text-slate-800',
+    wrap: 'border-line bg-surface-muted text-ink-soft',
+    iconWrap: 'bg-surface text-ink-muted ring-line',
+    title: 'text-ink',
     Icon: Info,
   },
   danger: {
-    wrap: 'border-rose-200 bg-rose-50/70 text-rose-800',
-    iconWrap: 'bg-white text-rose-600 ring-rose-200',
-    title: 'text-rose-900',
+    wrap: 'border-danger-line bg-danger-soft/70 text-danger-strong',
+    iconWrap: 'bg-surface text-danger ring-danger-line',
+    title: 'text-danger-strong',
     Icon: TriangleAlert,
   },
 };

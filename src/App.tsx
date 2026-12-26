@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { AppStateProvider } from './context/AppStateContext';
 import { GuestOnly, RequireAuth } from './components/auth/RouteGuards';
@@ -53,12 +54,13 @@ function DocumentTitle() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <ScrollToTop />
-      <DocumentTitle />
-      <AuthProvider>
-        <AppStateProvider>
-          <Routes>
+    <ThemeProvider>
+      <BrowserRouter>
+        <ScrollToTop />
+        <DocumentTitle />
+        <AuthProvider>
+          <AppStateProvider>
+            <Routes>
             <Route path="/" element={<LandingPage />} />
 
             <Route element={<GuestOnly />}>
@@ -84,9 +86,10 @@ export default function App() {
             </Route>
 
             <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </AppStateProvider>
-      </AuthProvider>
-    </BrowserRouter>
+            </Routes>
+          </AppStateProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }

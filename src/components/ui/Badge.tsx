@@ -5,11 +5,11 @@ import { cn } from '../../lib/cn';
 export type BadgeTone = 'neutral' | 'brand' | 'saffron' | 'outline' | 'success';
 
 const TONES: Record<BadgeTone, string> = {
-  neutral: 'bg-slate-100 text-slate-600',
-  brand: 'bg-brand-50 text-brand-700',
-  saffron: 'bg-saffron-50 text-saffron-800 ring-1 ring-inset ring-saffron-200/70',
-  outline: 'border border-slate-200 bg-white text-slate-600',
-  success: 'bg-emerald-50 text-emerald-700',
+  neutral: 'bg-surface-inset text-ink-soft',
+  brand: 'bg-brand-soft text-accent',
+  saffron: 'bg-warn-soft text-warn-strong ring-1 ring-inset ring-warn-line/70',
+  outline: 'border border-line bg-surface text-ink-soft',
+  success: 'bg-success-soft text-success',
 };
 
 interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {

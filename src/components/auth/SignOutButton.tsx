@@ -42,7 +42,7 @@ export function SignOutButton({
         disabled={loggingOut}
         aria-label={compact ? label : undefined}
         title={compact ? label : undefined}
-        className={cn(compact && 'h-8 w-8 px-0', fullWidth && !compact && 'w-full')}
+        className={cn(compact && 'h-10 w-10 px-0', fullWidth && !compact && 'w-full')}
       >
         {loggingOut ? (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -52,7 +52,7 @@ export function SignOutButton({
         {compact ? null : loggingOut ? 'Signing out…' : label}
       </Button>
       {error ? (
-        <span role="alert" className="text-xs font-medium leading-relaxed text-rose-600">
+        <span role="alert" className="text-xs font-medium leading-relaxed text-danger">
           {error}
         </span>
       ) : null}

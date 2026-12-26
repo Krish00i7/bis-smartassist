@@ -27,6 +27,7 @@ import {
 import { Logo } from '../components/brand/Logo';
 import { HeroPreview } from '../components/landing/HeroPreview';
 import { buttonClasses } from '../components/ui/Button';
+import { ThemeToggle } from '../components/ui/ThemeToggle';
 import { useAuth } from '../context/AuthContext';
 import { APP_DESCRIPTION, APP_NAME, APP_TAGLINE, INDEPENDENCE_DISCLAIMER } from '../lib/brand';
 import { cn } from '../lib/cn';
@@ -239,7 +240,7 @@ export function LandingPage() {
   const year = new Date().getFullYear();
 
   return (
-    <div className="min-h-screen bg-white text-slate-900">
+    <div className="min-h-screen bg-surface text-ink">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
@@ -247,7 +248,7 @@ export function LandingPage() {
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-line/70 bg-surface/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-6 lg:px-8">
           <Logo to="/" compact />
 
@@ -256,50 +257,53 @@ export function LandingPage() {
               <a
                 key={link.href}
                 href={link.href}
-                className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                className="rounded-lg px-3 py-2 text-sm font-medium text-ink-soft transition hover:bg-surface-inset hover:text-ink"
               >
                 {link.label}
               </a>
             ))}
           </nav>
 
-          <div className="hidden items-center gap-2 lg:flex">
-            {user ? (
-              <Link to="/app" className={buttonClasses('primary', 'sm')}>
-                Open dashboard <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            ) : (
-              <>
-                <Link to="/login" className={buttonClasses('ghost', 'sm')}>
-                  Sign in
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <div className="hidden items-center gap-2 lg:flex">
+              {user ? (
+                <Link to="/app" className={buttonClasses('primary', 'sm')}>
+                  Open dashboard <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
-                <Link to="/register" className={buttonClasses('primary', 'sm')}>
-                  Get started <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </>
-            )}
-          </div>
+              ) : (
+                <>
+                  <Link to="/login" className={buttonClasses('ghost', 'sm')}>
+                    Sign in
+                  </Link>
+                  <Link to="/register" className={buttonClasses('primary', 'sm')}>
+                    Get started <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </>
+              )}
+            </div>
 
-          <button
-            type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 lg:hidden"
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((value) => !value)}
-          >
-            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+            <button
+              type="button"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line text-ink-soft hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 lg:hidden"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((value) => !value)}
+            >
+              {menuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+            </button>
+          </div>
         </div>
 
         {menuOpen ? (
-          <div className="border-t border-slate-200/70 bg-white px-5 pb-5 pt-3 lg:hidden">
+          <div className="border-t border-line/70 bg-surface px-5 pb-5 pt-3 lg:hidden">
             <nav className="flex flex-col" aria-label="Mobile landing page sections">
               {NAV_LINKS.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-ink-soft hover:bg-surface-muted"
                 >
                   {link.label}
                 </a>
@@ -332,21 +336,21 @@ export function LandingPage() {
       <main id="main-content">
         {/* Hero */}
         <section className="relative overflow-hidden">
-          <div className="absolute inset-0 -z-10 bg-gradient-to-b from-brand-50/80 via-white to-white" aria-hidden="true" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-b from-brand-soft/80 via-surface to-surface" aria-hidden="true" />
           <div className="bg-grid-slate mask-fade-b absolute inset-0 -z-10 opacity-70" aria-hidden="true" />
-          <div className="absolute -left-32 top-10 -z-10 h-80 w-80 rounded-full bg-brand-200/40 blur-3xl" aria-hidden="true" />
-          <div className="absolute right-0 top-40 -z-10 h-72 w-72 rounded-full bg-saffron-200/40 blur-3xl" aria-hidden="true" />
+          <div className="absolute -left-32 top-10 -z-10 h-80 w-80 rounded-full bg-brand-soft-line/40 blur-3xl" aria-hidden="true" />
+          <div className="absolute right-0 top-40 -z-10 h-72 w-72 rounded-full bg-warn-soft-line/40 blur-3xl" aria-hidden="true" />
 
           <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-14 sm:px-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-10 lg:px-8 lg:pb-28 lg:pt-20">
             <div className="animate-fade-up">
-              <span className="inline-flex items-center gap-2 rounded-full border border-brand-100 bg-white/80 px-3 py-1.5 text-xs font-semibold text-brand-700 shadow-sm">
+              <span className="inline-flex items-center gap-2 rounded-full border border-brand-soft-line bg-surface/80 px-3 py-1.5 text-xs font-semibold text-accent shadow-sm">
                 <Sparkles className="h-3.5 w-3.5 text-saffron-500" aria-hidden="true" />
                 {APP_TAGLINE}
               </span>
 
-              <h1 className="mt-5 font-display text-[38px] font-extrabold leading-[1.06] tracking-tight text-slate-900 sm:text-5xl xl:text-[58px]">
+              <h1 className="mt-5 font-display text-[38px] font-extrabold leading-[1.06] tracking-tight text-ink sm:text-5xl xl:text-[58px]">
                 Your intelligent assistant for{' '}
-                <span className="relative inline-block whitespace-nowrap text-brand-600">
+                <span className="relative inline-block whitespace-nowrap text-accent">
                   Indian Standards
                   <svg
                     className="absolute -bottom-1.5 left-0 h-2.5 w-full text-saffron-400"
@@ -359,7 +363,7 @@ export function LandingPage() {
                 </span>
               </h1>
 
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
+              <p className="mt-6 max-w-xl text-base leading-relaxed text-ink-soft sm:text-lg">
                 {APP_DESCRIPTION} Find the right record, compare options, and get guidance in your language.
               </p>
 
@@ -368,20 +372,20 @@ export function LandingPage() {
                   Get started free <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link to="/app" className={buttonClasses('secondary', 'lg')}>
-                  <LayoutDashboard className="h-4 w-4 text-brand-600" aria-hidden="true" /> Explore the dashboard
+                  <LayoutDashboard className="h-4 w-4 text-accent" aria-hidden="true" /> Explore the dashboard
                 </Link>
               </div>
 
-              <div className="mt-6 flex max-w-xl items-start gap-2.5 rounded-2xl border border-saffron-200/70 bg-saffron-50/60 px-4 py-3 text-xs leading-relaxed text-slate-600">
-                <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-saffron-600" aria-hidden="true" />
+              <div className="mt-6 flex max-w-xl items-start gap-2.5 rounded-2xl border border-warn-line/70 bg-warn-soft/60 px-4 py-3 text-xs leading-relaxed text-ink-soft">
+                <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-warn" aria-hidden="true" />
                 <p>
-                  <span className="font-semibold text-saffron-900">Data status:</span> standards use a limited
+                  <span className="font-semibold text-warn-strong">Data status:</span> standards use a limited
                   verified catalogue. AI answers use original guides, indexed sources, and verified catalogue
                   records. Guidance shows its limits clearly.
                 </p>
               </div>
 
-              <p className="mt-4 max-w-xl text-xs leading-relaxed text-slate-500">{INDEPENDENCE_DISCLAIMER}</p>
+              <p className="mt-4 max-w-xl text-xs leading-relaxed text-ink-muted">{INDEPENDENCE_DISCLAIMER}</p>
             </div>
 
             <div className="animate-fade-up pb-8 pt-6 sm:px-6 lg:px-0 lg:pb-0" style={{ animationDelay: '120ms' }}>
@@ -391,12 +395,12 @@ export function LandingPage() {
         </section>
 
         {/* Audience strip */}
-        <section aria-label={`Who ${APP_NAME} is built for`} className="border-y border-slate-200/70 bg-white/70">
+        <section aria-label={`Who ${APP_NAME} is built for`} className="border-y border-line/70 bg-surface/70">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-4 px-5 py-6 sm:px-6 lg:justify-between lg:px-8">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">Built for</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-ink-subtle">Built for</p>
             {AUDIENCE_STRIP.map((item) => (
-              <span key={item.label} className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600">
-                <item.icon className="h-4 w-4 text-brand-500" aria-hidden="true" />
+              <span key={item.label} className="inline-flex items-center gap-2 text-sm font-semibold text-ink-soft">
+                <item.icon className="h-4 w-4 text-accent" aria-hidden="true" />
                 {item.label}
               </span>
             ))}
@@ -406,11 +410,11 @@ export function LandingPage() {
         {/* Features */}
         <section id="features" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-20 sm:px-6 lg:px-8 lg:py-24">
           <div className="max-w-2xl">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-600">One workspace</p>
-            <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">One workspace</p>
+            <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
               Everything you need to understand Indian Standards
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-slate-600">
+            <p className="mt-4 text-base leading-relaxed text-ink-soft">
               Six connected tools take you from a first question to a clear next step. Each card shows its current
               status, so you know what is live and what is limited.
             </p>
@@ -420,20 +424,20 @@ export function LandingPage() {
             {FEATURES.map((feature) => (
               <article
                 key={feature.title}
-                className="flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm shadow-slate-900/[0.03] transition duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lg hover:shadow-brand-950/[0.06]"
+                className="flex h-full flex-col rounded-2xl border border-line/80 bg-surface p-6 shadow-sm shadow-black/[0.03] transition duration-200 hover:-translate-y-0.5 hover:border-brand-soft-line hover:shadow-lg hover:shadow-brand-950/[0.06]"
               >
                 <div className="flex items-start justify-between gap-3">
                   <span
                     className={cn(
                       'flex h-11 w-11 items-center justify-center rounded-xl ring-1',
                       feature.accent === 'brand'
-                        ? 'bg-brand-50 text-brand-600 ring-brand-100'
-                        : 'bg-saffron-50 text-saffron-600 ring-saffron-200/70',
+                        ? 'bg-brand-soft text-accent ring-brand-soft-line'
+                        : 'bg-warn-soft text-warn ring-warn-line/70',
                     )}
                   >
                     <feature.icon className="h-5 w-5" aria-hidden="true" />
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-500 ring-1 ring-inset ring-slate-200/80">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-2.5 py-1 text-[11px] font-semibold text-ink-muted ring-1 ring-inset ring-line/80">
                     <span
                       className={cn('h-1.5 w-1.5 rounded-full', feature.live ? 'bg-emerald-500' : 'bg-saffron-400')}
                       aria-hidden="true"
@@ -441,8 +445,8 @@ export function LandingPage() {
                     {feature.status}
                   </span>
                 </div>
-                <h3 className="mt-5 font-display text-lg font-bold text-slate-900">{feature.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{feature.description}</p>
+                <h3 className="mt-5 font-display text-lg font-bold text-ink">{feature.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">{feature.description}</p>
               </article>
             ))}
           </div>
@@ -451,15 +455,15 @@ export function LandingPage() {
         {/* How it works */}
         <section
           id="how-it-works"
-          className="scroll-mt-24 border-y border-slate-200/70 bg-gradient-to-b from-brand-50/50 to-white"
+          className="scroll-mt-24 border-y border-line/70 bg-gradient-to-b from-brand-soft/50 to-surface"
         >
           <div className="mx-auto max-w-7xl px-5 py-20 sm:px-6 lg:px-8 lg:py-24">
             <div className="mx-auto max-w-2xl text-center">
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-600">How it works</p>
-              <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">How it works</p>
+              <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
                 From question to clarity in four steps
               </h2>
-              <p className="mt-4 text-base leading-relaxed text-slate-600">
+              <p className="mt-4 text-base leading-relaxed text-ink-soft">
                 {APP_NAME} is designed to keep the source close to the answer. You always see where guidance comes from
                 and what still needs official verification.
               </p>
@@ -469,24 +473,24 @@ export function LandingPage() {
               {STEPS.map((step) => (
                 <li
                   key={step.number}
-                  className="flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm shadow-slate-900/[0.03]"
+                  className="flex h-full flex-col rounded-2xl border border-line/80 bg-surface p-6 shadow-sm shadow-black/[0.03]"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-display text-sm font-extrabold tracking-[0.18em] text-brand-500">
+                    <span className="font-display text-sm font-extrabold tracking-[0.18em] text-accent">
                       {step.number}
                     </span>
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-accent ring-1 ring-brand-soft-line">
                       <step.icon className="h-[18px] w-[18px]" aria-hidden="true" />
                     </span>
                   </div>
-                  <h3 className="mt-5 font-display text-lg font-bold text-slate-900">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{step.description}</p>
+                  <h3 className="mt-5 font-display text-lg font-bold text-ink">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-soft">{step.description}</p>
                 </li>
               ))}
             </ol>
 
-            <p className="mt-8 text-center text-xs leading-relaxed text-slate-500">
-              <BookOpen className="mr-1.5 inline h-3.5 w-3.5 text-brand-500" aria-hidden="true" />
+            <p className="mt-8 text-center text-xs leading-relaxed text-ink-muted">
+              <BookOpen className="mr-1.5 inline h-3.5 w-3.5 text-accent" aria-hidden="true" />
               Answers carry source citations, and catalogue records show their official BIS reference page.
             </p>
           </div>
@@ -495,11 +499,11 @@ export function LandingPage() {
         {/* Audience */}
         <section id="audience" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-20 sm:px-6 lg:px-8 lg:py-24">
           <div className="max-w-2xl">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-600">Who it is for</p>
-            <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">Who it is for</p>
+            <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
               Built for everyone in the standards journey
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-slate-600">
+            <p className="mt-4 text-base leading-relaxed text-ink-soft">
               Whether you make products, study them, sell them, or simply buy them, standards affect your decisions.
               {APP_NAME} meets each audience where they are.
             </p>
@@ -507,12 +511,12 @@ export function LandingPage() {
 
           <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {AUDIENCES.map((audience) => (
-              <article key={audience.title} className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm shadow-slate-900/[0.03]">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+              <article key={audience.title} className="rounded-2xl border border-line/80 bg-surface p-6 shadow-sm shadow-black/[0.03]">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-accent ring-1 ring-brand-soft-line">
                   <audience.icon className="h-[18px] w-[18px]" aria-hidden="true" />
                 </span>
-                <h3 className="mt-4 font-display text-base font-bold text-slate-900">{audience.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{audience.description}</p>
+                <h3 className="mt-4 font-display text-base font-bold text-ink">{audience.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{audience.description}</p>
               </article>
             ))}
           </div>
@@ -561,13 +565,13 @@ export function LandingPage() {
 
         {/* Final CTA */}
         <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-[32px] border border-brand-100 bg-gradient-to-br from-brand-50 via-white to-saffron-50 px-6 py-12 text-center sm:px-12 lg:py-16">
-            <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-saffron-200/40 blur-3xl" aria-hidden="true" />
+          <div className="relative overflow-hidden rounded-[32px] border border-brand-soft-line bg-gradient-to-br from-brand-soft via-surface to-warn-soft px-6 py-12 text-center sm:px-12 lg:py-16">
+            <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-warn-soft-line/40 blur-3xl" aria-hidden="true" />
             <div className="relative mx-auto max-w-2xl">
-              <h2 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+              <h2 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
                 Start exploring {APP_NAME} today
               </h2>
-              <p className="mt-4 text-base leading-relaxed text-slate-600">
+              <p className="mt-4 text-base leading-relaxed text-ink-soft">
                 Create an account, sign in, and open your workspace. Search the limited verified standards
                 catalogue, ask the AI Assistant, and try the guidance wizard.
               </p>
@@ -587,7 +591,7 @@ export function LandingPage() {
                   </>
                 )}
               </div>
-              <p className="mt-5 text-xs text-slate-500">
+              <p className="mt-5 text-xs text-ink-muted">
                 {user
                   ? 'Your session is active. Continue where you left off.'
                   : 'Accounts use Supabase Auth. AI answers use original guides, indexed sources, and verified catalogue records.'}
@@ -597,31 +601,31 @@ export function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-slate-200/70 bg-white">
+      <footer className="border-t border-line/70 bg-surface">
         <div className="mx-auto max-w-7xl px-5 py-14 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
             <div className="max-w-sm">
               <Logo />
-              <p className="mt-4 text-sm leading-relaxed text-slate-500">{APP_DESCRIPTION}</p>
-              <p className="mt-4 rounded-xl border border-saffron-200/70 bg-saffron-50/60 px-3.5 py-3 text-xs leading-relaxed text-slate-600">
-                <strong className="font-semibold text-saffron-900">Data status varies by module.</strong> Standards
+              <p className="mt-4 text-sm leading-relaxed text-ink-muted">{APP_DESCRIPTION}</p>
+              <p className="mt-4 rounded-xl border border-warn-line/70 bg-warn-soft/60 px-3.5 py-3 text-xs leading-relaxed text-ink-soft">
+                <strong className="font-semibold text-warn-strong">Data status varies by module.</strong> Standards
                 use a limited verified catalogue. AI answers use original guides and verified catalogue records.
                 External BIS service links open official portals.
               </p>
             </div>
 
             <div>
-              <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">Product</h3>
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink-subtle">Product</h3>
               <ul className="mt-4 space-y-2.5 text-sm">
                 {NAV_LINKS.map((link) => (
                   <li key={link.href}>
-                    <a href={link.href} className="text-slate-600 transition hover:text-brand-700">
+                    <a href={link.href} className="text-ink-soft transition hover:text-accent">
                       {link.label}
                     </a>
                   </li>
                 ))}
                 <li>
-                  <Link to="/register" className="inline-flex items-center gap-1 text-slate-600 transition hover:text-brand-700">
+                  <Link to="/register" className="inline-flex items-center gap-1 text-ink-soft transition hover:text-accent">
                     Get started <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                 </li>
@@ -629,11 +633,11 @@ export function LandingPage() {
             </div>
 
             <div>
-              <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">Workspace</h3>
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink-subtle">Workspace</h3>
               <ul className="mt-4 space-y-2.5 text-sm">
                 {FOOTER_WORKSPACE_LINKS.map((link) => (
                   <li key={link.to}>
-                    <Link to={link.to} className="text-slate-600 transition hover:text-brand-700">
+                    <Link to={link.to} className="text-ink-soft transition hover:text-accent">
                       {link.label}
                     </Link>
                   </li>
@@ -642,11 +646,11 @@ export function LandingPage() {
             </div>
 
             <div>
-              <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">Guidance</h3>
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink-subtle">Guidance</h3>
               <ul className="mt-4 space-y-2.5 text-sm">
                 {FOOTER_GUIDANCE_LINKS.map((link) => (
                   <li key={link.to}>
-                    <Link to={link.to} className="text-slate-600 transition hover:text-brand-700">
+                    <Link to={link.to} className="text-ink-soft transition hover:text-accent">
                       {link.label}
                     </Link>
                   </li>
@@ -655,7 +659,7 @@ export function LandingPage() {
             </div>
           </div>
 
-          <div className="mt-12 flex flex-col gap-2 border-t border-slate-200/70 pt-6 text-xs leading-relaxed text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-12 flex flex-col gap-2 border-t border-line/70 pt-6 text-xs leading-relaxed text-ink-subtle sm:flex-row sm:items-center sm:justify-between">
             <p>© {year} {APP_NAME}. Independent educational workspace.</p>
             <p>{INDEPENDENCE_DISCLAIMER}</p>
           </div>

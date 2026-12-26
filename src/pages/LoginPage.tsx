@@ -83,7 +83,7 @@ export function LoginPage() {
       footer={
         <>
           New to {APP_NAME}?{' '}
-          <Link to="/register" state={{ from: target }} className="font-semibold text-brand-700 hover:text-brand-800">
+          <Link to="/register" state={{ from: target }} className="font-semibold text-accent hover:text-accent-strong">
             Create an account
           </Link>
         </>
@@ -128,8 +128,8 @@ export function LoginPage() {
                     role="status"
                     className={
                       resendFeedback.tone === 'success'
-                        ? 'text-xs font-medium leading-relaxed text-emerald-700'
-                        : 'text-xs font-medium leading-relaxed text-rose-600'
+                        ? 'text-xs font-medium leading-relaxed text-success'
+                        : 'text-xs font-medium leading-relaxed text-danger'
                     }
                   >
                     {resendFeedback.text}
@@ -173,7 +173,7 @@ export function LoginPage() {
                   type="button"
                   onClick={() => setShowPassword((value) => !value)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-subtle transition hover:bg-surface-inset hover:text-ink-soft"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -191,8 +191,8 @@ export function LoginPage() {
             </Button>
           </form>
 
-          <p className="mt-5 flex items-start gap-2 rounded-xl bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-500">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" aria-hidden="true" />
+          <p className="mt-5 flex items-start gap-2 rounded-xl bg-surface-muted px-3.5 py-3 text-xs leading-relaxed text-ink-muted">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
             <span>
               Sign-in is handled by Supabase Auth on the existing project. Your password is sent only to Supabase and
               is never stored by {APP_NAME}.

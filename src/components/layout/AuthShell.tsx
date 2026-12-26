@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, BadgeCheck, GitCompareArrows, Languages, ShieldCheck } from 'lucide-react';
 import { Logo } from '../brand/Logo';
 import { Badge } from '../ui/Badge';
+import { ThemeToggle } from '../ui/ThemeToggle';
 import { APP_DESCRIPTION, APP_NAME, APP_TAGLINE, INDEPENDENCE_DISCLAIMER } from '../../lib/brand';
 
 interface AuthShellProps {
@@ -14,7 +15,7 @@ interface AuthShellProps {
 
 export function AuthShell({ title, subtitle, children, footer }: AuthShellProps) {
   return (
-    <div className="grid min-h-screen bg-white lg:grid-cols-[minmax(0,1fr)_minmax(0,46%)]">
+    <div className="grid min-h-screen bg-surface lg:grid-cols-[minmax(0,1fr)_minmax(0,46%)]">
       <div className="flex min-h-screen flex-col px-5 py-6 sm:px-10 lg:px-14">
         <div className="flex items-center justify-between gap-4">
           <span className="sm:hidden">
@@ -23,29 +24,34 @@ export function AuthShell({ title, subtitle, children, footer }: AuthShellProps)
           <span className="hidden sm:inline-flex">
             <Logo to="/" />
           </span>
-          <Link
-            to="/"
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-sm font-semibold text-slate-500 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to home
-          </Link>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <ThemeToggle />
+            <Link
+              to="/"
+              aria-label="Back to home"
+              className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-xl px-2 text-sm font-semibold text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Back to home</span>
+            </Link>
+          </div>
         </div>
 
         <div className="flex flex-1 items-center justify-center py-10">
           <div className="w-full max-w-[420px]">
             <div className="mb-7">
               <Badge tone="saffron">Secure access</Badge>
-              <h1 className="mt-4 font-display text-[28px] font-extrabold tracking-tight text-slate-900 sm:text-[32px]">
+              <h1 className="mt-4 font-display text-[28px] font-extrabold tracking-tight text-ink sm:text-[32px]">
                 {title}
               </h1>
-              <p className="mt-2 text-sm leading-relaxed text-slate-500">{subtitle}</p>
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">{subtitle}</p>
             </div>
             {children}
-            {footer ? <div className="mt-6 text-center text-sm text-slate-500">{footer}</div> : null}
+            {footer ? <div className="mt-6 text-center text-sm text-ink-muted">{footer}</div> : null}
           </div>
         </div>
 
-        <p className="text-center text-xs leading-relaxed text-slate-400 lg:text-left">
+        <p className="text-center text-xs leading-relaxed text-ink-subtle lg:text-left">
           {INDEPENDENCE_DISCLAIMER}
         </p>
       </div>

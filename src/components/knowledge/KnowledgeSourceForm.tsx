@@ -38,12 +38,12 @@ export function KnowledgeSourceForm({
 
   return (
     <Card className="scroll-mt-24 overflow-hidden">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line-subtle px-5 py-4 sm:px-6">
         <div>
-          <h2 className="font-display text-base font-bold text-slate-900">
+          <h2 className="font-display text-base font-bold text-ink">
             {editing ? 'Edit source details' : 'Add a draft source'}
           </h2>
-          <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+          <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
             {editing
               ? 'Changes are saved to Supabase through kb-admin. Status changes use the Approve and Pause actions on the source.'
               : 'New sources start as drafts in Supabase. They do not approve content or start a crawl.'}
@@ -61,10 +61,10 @@ export function KnowledgeSourceForm({
 
         <section aria-labelledby="kb-source-details-heading" className="space-y-4">
           <div>
-            <h3 id="kb-source-details-heading" className="font-display text-sm font-bold text-slate-900">
+            <h3 id="kb-source-details-heading" className="font-display text-sm font-bold text-ink">
               Source details
             </h3>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-ink-muted">
               The source holds attribution and review details. Approved public paths are added in the source details
               view.
             </p>
@@ -95,12 +95,12 @@ export function KnowledgeSourceForm({
           />
         </section>
 
-        <section aria-labelledby="kb-source-attribution-heading" className="space-y-4 border-t border-slate-100 pt-5">
+        <section aria-labelledby="kb-source-attribution-heading" className="space-y-4 border-t border-line-subtle pt-5">
           <div>
-            <h3 id="kb-source-attribution-heading" className="font-display text-sm font-bold text-slate-900">
+            <h3 id="kb-source-attribution-heading" className="font-display text-sm font-bold text-ink">
               Attribution and terms
             </h3>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-ink-muted">
               An approved or paused source must have an attribution name of at least 2 characters, attribution text of
               at least 10 characters, and an https terms URL. This records a content decision. It does not grant a
               legal right to reuse material.
@@ -154,8 +154,8 @@ export function KnowledgeSourceForm({
           </Notice>
         </section>
 
-        <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs leading-relaxed text-slate-500">
+        <div className="flex flex-col-reverse gap-2 border-t border-line-subtle pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs leading-relaxed text-ink-muted">
             {editing
               ? 'Saving updates this record in Supabase. If another admin changed it first, you will be asked to reload.'
               : 'Saving creates a draft source record in Supabase. No crawl starts.'}

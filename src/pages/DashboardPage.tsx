@@ -89,8 +89,8 @@ const QUICK_ACTIONS: QuickAction[] = [
 ];
 
 const ACCENT_TILE = {
-  brand: 'bg-brand-50 text-brand-600 ring-brand-100',
-  saffron: 'bg-saffron-50 text-saffron-600 ring-saffron-200/70',
+  brand: 'bg-brand-soft text-accent ring-brand-soft-line',
+  saffron: 'bg-warn-soft text-warn ring-warn-line/70',
 } as const;
 
 function formatSessionDate(value: string): string {
@@ -240,11 +240,11 @@ export function DashboardPage() {
             <Card key={stat.label} className="p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-[13px] font-medium text-slate-500">{stat.label}</p>
-                  <p className="mt-2 font-display text-3xl font-extrabold tracking-tight text-slate-900">
+                  <p className="text-[13px] font-medium text-ink-muted">{stat.label}</p>
+                  <p className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink">
                     {stat.value}
                   </p>
-                  <p className="mt-1 text-xs text-slate-400">{stat.hint}</p>
+                  <p className="mt-1 text-xs text-ink-subtle">{stat.hint}</p>
                 </div>
                 <span
                   className={cn(
@@ -262,17 +262,17 @@ export function DashboardPage() {
 
       <section aria-labelledby="quick-actions-heading">
         <div className="mb-3">
-          <h2 id="quick-actions-heading" className="font-display text-lg font-bold text-slate-900">
+          <h2 id="quick-actions-heading" className="font-display text-lg font-bold text-ink">
             Quick actions
           </h2>
-          <p className="text-sm text-slate-500">Open a working module and pick up where you left off.</p>
+          <p className="text-sm text-ink-muted">Open a working module and pick up where you left off.</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {QUICK_ACTIONS.map((action) => (
             <Link
               key={action.to}
               to={action.to}
-              className="group flex items-start gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-slate-900/[0.03] transition duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/20"
+              className="group flex items-start gap-3.5 rounded-2xl border border-line/80 bg-surface p-4 shadow-sm shadow-black/[0.03] transition duration-200 hover:-translate-y-0.5 hover:border-brand-soft-line hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/20"
             >
               <span
                 className={cn(
@@ -283,13 +283,13 @@ export function DashboardPage() {
                 <action.icon className="h-[18px] w-[18px]" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-slate-900 group-hover:text-brand-700">
+                <span className="block text-sm font-bold text-ink group-hover:text-accent">
                   {action.title}
                 </span>
-                <span className="mt-0.5 block text-xs leading-relaxed text-slate-500">{action.description}</span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-ink-muted">{action.description}</span>
               </span>
               <ArrowRight
-                className="mt-1 h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-brand-600"
+                className="mt-1 h-4 w-4 shrink-0 text-ink-faint transition group-hover:translate-x-0.5 group-hover:text-accent"
                 aria-hidden="true"
               />
             </Link>
@@ -299,24 +299,24 @@ export function DashboardPage() {
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Card className="flex flex-col">
-          <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+          <div className="flex items-center justify-between gap-3 border-b border-line-subtle px-5 py-4">
             <div>
-              <h2 className="flex items-center gap-2 font-display text-base font-bold text-slate-900">
-                <MessagesSquare className="h-4 w-4 text-brand-600" aria-hidden="true" /> Recent AI conversations
+              <h2 className="flex items-center gap-2 font-display text-base font-bold text-ink">
+                <MessagesSquare className="h-4 w-4 text-accent" aria-hidden="true" /> Recent AI conversations
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500">Saved to your account. Only you can read them.</p>
+              <p className="mt-0.5 text-xs text-ink-muted">Saved to your account. Only you can read them.</p>
             </div>
             <Link
               to="/app/assistant"
-              className="shrink-0 rounded text-xs font-semibold text-brand-700 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+              className="shrink-0 rounded text-xs font-semibold text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
             >
               Open assistant
             </Link>
           </div>
           <div className="flex-1 p-5">
             {conversationsLoading && conversations.length === 0 ? (
-              <p className="flex items-center justify-center gap-2 py-8 text-sm text-slate-500">
-                <Loader2 className="h-4 w-4 animate-spin text-brand-600" aria-hidden="true" />
+              <p className="flex items-center justify-center gap-2 py-8 text-sm text-ink-muted">
+                <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
                 Loading conversations…
               </p>
             ) : conversationsError && conversations.length === 0 ? (
@@ -341,23 +341,23 @@ export function DashboardPage() {
                     Start a chat
                   </Link>
                 }
-                className="border-0 bg-slate-50/70"
+                className="border-0 bg-surface-muted/70"
               />
             ) : (
-              <ul className="-my-1 divide-y divide-slate-100">
+              <ul className="-my-1 divide-y divide-line-subtle">
                 {conversations.slice(0, 5).map((conversation) => (
                   <li key={conversation.id} className="flex items-start gap-3 py-3">
-                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-slate-500 ring-1 ring-slate-200/70">
+                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-ink-muted ring-1 ring-line/70">
                       <Sparkles className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0 flex-1">
                       <Link
                         to={`/app/assistant?conversation=${encodeURIComponent(conversation.id)}`}
-                        className="block truncate rounded text-sm font-semibold text-slate-800 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                        className="block truncate rounded text-sm font-semibold text-ink hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                       >
                         {conversation.title}
                       </Link>
-                      <p className="mt-0.5 text-xs text-slate-500">
+                      <p className="mt-0.5 text-xs text-ink-muted">
                         {conversation.messages.length} message
                         {conversation.messages.length === 1 ? '' : 's'} · Updated{' '}
                         {formatRelativeTime(conversation.updatedAt)}
@@ -366,7 +366,7 @@ export function DashboardPage() {
                     <Link
                       to={`/app/assistant?conversation=${encodeURIComponent(conversation.id)}`}
                       aria-label={`Open conversation: ${conversation.title}`}
-                      className="mt-0.5 rounded-lg p-1.5 text-slate-400 transition hover:bg-brand-50 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                      className="mt-0.5 rounded-lg p-1.5 text-ink-subtle transition hover:bg-brand-soft hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                     >
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
@@ -378,24 +378,24 @@ export function DashboardPage() {
         </Card>
 
         <Card className="flex flex-col">
-          <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+          <div className="flex items-center justify-between gap-3 border-b border-line-subtle px-5 py-4">
             <div>
-              <h2 className="flex items-center gap-2 font-display text-base font-bold text-slate-900">
-                <ListChecks className="h-4 w-4 text-brand-600" aria-hidden="true" /> Saved guidance sessions
+              <h2 className="flex items-center gap-2 font-display text-base font-bold text-ink">
+                <ListChecks className="h-4 w-4 text-accent" aria-hidden="true" /> Saved guidance sessions
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500">Private to your account. Track checklist progress.</p>
+              <p className="mt-0.5 text-xs text-ink-muted">Private to your account. Track checklist progress.</p>
             </div>
             <Link
               to="/app/certification"
-              className="shrink-0 rounded text-xs font-semibold text-brand-700 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+              className="shrink-0 rounded text-xs font-semibold text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
             >
               Open guidance
             </Link>
           </div>
           <div className="flex-1 p-5">
             {guidanceLoading ? (
-              <p className="flex items-center justify-center gap-2 py-8 text-sm text-slate-500">
-                <Loader2 className="h-4 w-4 animate-spin text-brand-600" aria-hidden="true" />
+              <p className="flex items-center justify-center gap-2 py-8 text-sm text-ink-muted">
+                <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
                 Loading saved guidance…
               </p>
             ) : guidanceError ? (
@@ -420,18 +420,18 @@ export function DashboardPage() {
                     Open certification guidance
                   </Link>
                 }
-                className="border-0 bg-slate-50/70"
+                className="border-0 bg-surface-muted/70"
               />
             ) : (
               <>
-                <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+                <div className="mb-4 rounded-xl border border-line bg-surface-muted/70 p-3.5">
                   <div className="flex items-center justify-between gap-3 text-xs">
-                    <span className="font-semibold text-slate-700">Checklist progress across saved sessions</span>
-                    <span className="font-bold text-brand-700">
+                    <span className="font-semibold text-ink-soft">Checklist progress across saved sessions</span>
+                    <span className="font-bold text-accent">
                       {checklistProgress.done}/{checklistProgress.total}
                     </span>
                   </div>
-                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200" aria-hidden="true">
+                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-line" aria-hidden="true">
                     <div
                       className="h-full rounded-full bg-brand-600 transition-all"
                       style={{
@@ -444,19 +444,19 @@ export function DashboardPage() {
                     />
                   </div>
                 </div>
-                <ul className="-my-1 divide-y divide-slate-100">
+                <ul className="-my-1 divide-y divide-line-subtle">
                   {guidanceSessions.slice(0, 5).map((session) => {
                     const checklist = Array.isArray(session.result?.checklist) ? session.result.checklist : [];
                     const done = checklistProgressCount(checklist, session.checklist_progress);
                     return (
                       <li key={session.id} className="flex items-start gap-3 py-3">
-                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-saffron-50 text-saffron-600 ring-1 ring-saffron-200/70">
+                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-warn-soft text-warn ring-1 ring-warn-line/70">
                           <BadgeCheck className="h-4 w-4" aria-hidden="true" />
                         </span>
                         <div className="min-w-0 flex-1">
                           <Link
                             to={`/app/certification?session=${encodeURIComponent(session.id)}`}
-                            className="block truncate rounded text-sm font-semibold text-slate-800 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                            className="block truncate rounded text-sm font-semibold text-ink hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                           >
                             {session.product_name || 'Unnamed product'}
                           </Link>
@@ -464,18 +464,18 @@ export function DashboardPage() {
                             <Badge tone="neutral" className="font-medium">
                               {labelForProductCategory(session.product_category)}
                             </Badge>
-                            <span className="text-xs text-slate-500">
+                            <span className="text-xs text-ink-muted">
                               Checklist {done}/{checklist.length}
                             </span>
                           </div>
-                          <p className="mt-0.5 text-[11px] text-slate-400">
+                          <p className="mt-0.5 text-[11px] text-ink-subtle">
                             Saved session · {formatSessionDate(session.updated_at)}
                           </p>
                         </div>
                         <Link
                           to={`/app/certification?session=${encodeURIComponent(session.id)}`}
                           aria-label={`Open saved guidance for ${session.product_name || 'product'}`}
-                          className="mt-0.5 rounded-lg p-1.5 text-slate-400 transition hover:bg-brand-50 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                          className="mt-0.5 rounded-lg p-1.5 text-ink-subtle transition hover:bg-brand-soft hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                         >
                           <ArrowRight className="h-4 w-4" aria-hidden="true" />
                         </Link>
@@ -490,24 +490,24 @@ export function DashboardPage() {
       </div>
 
       <Card className="flex flex-col">
-        <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-line-subtle px-5 py-4">
           <div>
-            <h2 className="flex items-center gap-2 font-display text-base font-bold text-slate-900">
-              <Bookmark className="h-4 w-4 text-brand-600" aria-hidden="true" /> Saved standards
+            <h2 className="flex items-center gap-2 font-display text-base font-bold text-ink">
+              <Bookmark className="h-4 w-4 text-accent" aria-hidden="true" /> Saved standards
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">Catalogue records saved in this browser.</p>
+            <p className="mt-0.5 text-xs text-ink-muted">Catalogue records saved in this browser.</p>
           </div>
           <Link
             to="/app/standards"
-            className="shrink-0 rounded text-xs font-semibold text-brand-700 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+            className="shrink-0 rounded text-xs font-semibold text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
           >
             Browse all
           </Link>
         </div>
         <div className="flex-1 p-5">
           {catalogueLoading ? (
-            <p className="flex items-center justify-center gap-2 py-8 text-sm text-slate-500">
-              <Loader2 className="h-4 w-4 animate-spin text-brand-600" aria-hidden="true" />
+            <p className="flex items-center justify-center gap-2 py-8 text-sm text-ink-muted">
+              <Loader2 className="h-4 w-4 animate-spin text-accent" aria-hidden="true" />
               Loading saved standards…
             </p>
           ) : catalogueError ? (
@@ -524,15 +524,15 @@ export function DashboardPage() {
                   Find standards
                 </Link>
               }
-              className="border-0 bg-slate-50/70"
+              className="border-0 bg-surface-muted/70"
             />
           ) : (
-            <ul className="-my-1 divide-y divide-slate-100">
+            <ul className="-my-1 divide-y divide-line-subtle">
               {savedStandards.map((standard) => (
                 <li key={standard.id} className="flex items-start gap-3 py-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded bg-brand-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-brand-700">
+                      <span className="rounded bg-brand-soft px-1.5 py-0.5 font-mono text-[10px] font-bold text-accent">
                         {standard.is_number}
                       </span>
                       <Badge tone="neutral" className="font-medium">
@@ -541,11 +541,11 @@ export function DashboardPage() {
                     </div>
                     <Link
                       to={`/app/standards/${standard.id}`}
-                      className="mt-1 block rounded text-sm font-semibold text-slate-800 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                      className="mt-1 block rounded text-sm font-semibold text-ink hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                     >
                       {standard.title}
                     </Link>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-ink-subtle">
                       {standard.category} · {standard.publication_year}
                     </p>
                   </div>
@@ -553,7 +553,7 @@ export function DashboardPage() {
                     type="button"
                     onClick={() => toggleSaved(standard.id)}
                     aria-label={`Remove ${standard.is_number} from saved standards`}
-                    className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                    className="rounded-lg p-1.5 text-ink-subtle transition hover:bg-danger-soft hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>

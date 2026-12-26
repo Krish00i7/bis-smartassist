@@ -19,11 +19,21 @@ export function AppShell() {
     setRailExpanded(false);
   }, [pathname]);
 
+  // Lock page scrolling behind the mobile drawer so touches stay inside it.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [mobileOpen]);
+
   return (
     <div
       className={cn(
-        'bg-slate-50',
-        isAssistant ? 'h-dvh overflow-hidden dark:bg-slate-950' : 'min-h-screen',
+        'bg-surface-muted',
+        isAssistant ? 'h-dvh overflow-hidden' : 'min-h-screen',
       )}
     >
       <Sidebar
@@ -39,13 +49,13 @@ export function AppShell() {
           isAssistant ? 'h-dvh lg:pl-[68px]' : 'min-h-screen lg:pl-[268px]',
         )}
       >
-        {!isAssistant ? <Topbar onMenu={() => setMobileOpen(true)} /> : null}
+        {!isAssistant ? <Topbar onMenu={() => setMobileOpen(true)} open={mobileOpen} /> : null}
         <main
           className={
             isAssistant ? 'min-h-0 flex-1 overflow-hidden' : 'flex-1 px-4 pb-10 pt-6 sm:px-6 lg:px-8'
           }
         >
-          <Outlet context={{ onOpenNav: () => setMobileOpen(true) }} />
+          <Outlet context={{ onOpenNav: () => setMobileOpen(true), navOpen: mobileOpen }} />
         </main>
       </div>
     </div>

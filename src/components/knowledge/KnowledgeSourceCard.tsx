@@ -53,8 +53,8 @@ export function KnowledgeSourceCard({
     <Card className="p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="break-words font-display text-base font-bold text-slate-900">{displayName}</h3>
-          <p className="mt-0.5 break-all text-xs font-medium text-slate-400">
+          <h3 className="break-words font-display text-base font-bold text-ink">{displayName}</h3>
+          <p className="mt-0.5 break-all text-xs font-medium text-ink-subtle">
             www.bis.gov.in · Supabase source record
           </p>
         </div>
@@ -65,21 +65,21 @@ export function KnowledgeSourceCard({
         {pathSummary.map((item) => (
           <span
             key={item.label}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-500"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-muted px-2.5 py-1.5 text-[11px] text-ink-muted"
           >
-            <span className="font-semibold text-slate-700">{item.label}:</span> {item.value}
+            <span className="font-semibold text-ink-soft">{item.label}:</span> {item.value}
           </span>
         ))}
       </div>
 
       <dl className="mt-4 grid gap-4 sm:grid-cols-2">
         <div className="min-w-0">
-          <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">Review note</dt>
+          <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-subtle">Review note</dt>
           <dd
             className={
               displayReviewNote
-                ? 'mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-slate-700'
-                : 'mt-1 text-sm leading-relaxed text-saffron-800'
+                ? 'mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-ink-soft'
+                : 'mt-1 text-sm leading-relaxed text-warn-strong'
             }
           >
             {displayReviewNote ||
@@ -87,29 +87,29 @@ export function KnowledgeSourceCard({
           </dd>
         </div>
         <div className="min-w-0">
-          <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">Attribution</dt>
+          <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-subtle">Attribution</dt>
           {displayAttributionName || displayAttributionText ? (
-            <dd className="mt-1 space-y-1 text-sm leading-relaxed text-slate-700">
+            <dd className="mt-1 space-y-1 text-sm leading-relaxed text-ink-soft">
               {displayAttributionName ? (
-                <p className="break-words font-semibold text-slate-800">{displayAttributionName}</p>
+                <p className="break-words font-semibold text-ink">{displayAttributionName}</p>
               ) : null}
               {displayAttributionText ? (
                 <p className="whitespace-pre-line break-words">{displayAttributionText}</p>
               ) : null}
             </dd>
           ) : (
-            <dd className="mt-1 text-sm leading-relaxed text-saffron-800">
+            <dd className="mt-1 text-sm leading-relaxed text-warn-strong">
               Not recorded. Attribution is required before this source can be approved or paused.
             </dd>
           )}
-          <dd className="mt-2 text-xs text-slate-500">
+          <dd className="mt-2 text-xs text-ink-muted">
             {source.terms_url ? (
               isValidHttpsUrl(source.terms_url) ? (
                 <a
                   href={source.terms_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-start gap-1 break-all rounded font-semibold text-brand-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                  className="inline-flex items-start gap-1 break-all rounded font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                 >
                   <span className="min-w-0 break-all">{source.terms_url}</span>
                   <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -125,16 +125,16 @@ export function KnowledgeSourceCard({
       </dl>
 
       <div className="mt-4 flex flex-wrap gap-2" aria-label="Source settings">
-        <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-500">
-          <span className="font-semibold text-slate-700">PDF collection:</span> Disabled
+        <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-muted px-2.5 py-1.5 text-[11px] text-ink-muted">
+          <span className="font-semibold text-ink-soft">PDF collection:</span> Disabled
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-500">
-          <span className="font-semibold text-slate-700">Crawler:</span> Not implemented
+        <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-muted px-2.5 py-1.5 text-[11px] text-ink-muted">
+          <span className="font-semibold text-ink-soft">Crawler:</span> Not implemented
         </span>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-        <p className="text-[11px] leading-relaxed text-slate-400">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line-subtle pt-4">
+        <p className="text-[11px] leading-relaxed text-ink-subtle">
           Created {formatTimestamp(source.created_at)} · Updated {formatTimestamp(source.updated_at)}
         </p>
         <div className="flex flex-wrap gap-2">
@@ -169,9 +169,9 @@ export function KnowledgeSourceCard({
         <div
           role="group"
           aria-label={`Confirm delete of ${displayName}`}
-          className="mt-3 rounded-xl border border-rose-200 bg-rose-50/60 p-3.5"
+          className="mt-3 rounded-xl border border-danger-line bg-danger-soft/60 p-3.5"
         >
-          <p className="text-xs font-semibold leading-relaxed text-rose-800">
+          <p className="text-xs font-semibold leading-relaxed text-danger-strong">
             Delete this source from Supabase? Its paths are also deleted. Delete is blocked if ingestion runs or
             documents exist.
           </p>
