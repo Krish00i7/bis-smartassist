@@ -601,8 +601,8 @@ export function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-line/70 bg-surface">
-        <div className="mx-auto max-w-7xl px-5 py-14 sm:px-6 lg:px-8">
+      <footer className="relative overflow-hidden border-t border-line/70 bg-surface">
+        <div className="mx-auto max-w-7xl px-5 pt-14 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
             <div className="max-w-sm">
               <Logo />
@@ -659,48 +659,88 @@ export function LandingPage() {
             </div>
           </div>
 
-          <div className="mt-12 border-t border-line/70 pt-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-2.5">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
-                  Designed &amp; Developed by
-                </span>
-                <span className="font-display text-sm font-bold tracking-tight text-accent">Krishnakumar M</span>
-              </p>
-              <ul className="flex items-center gap-1.5" aria-label="Developer social profiles">
-                <li>
-                  <a
-                    href="https://github.com/Krish00i7"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Krishnakumar M on GitHub (opens in a new tab)"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-surface text-ink-soft transition duration-200 hover:-translate-y-0.5 hover:border-brand-soft-line-strong hover:bg-brand-soft hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
-                  >
-                    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true">
-                      <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
-                    </svg>
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="https://linkedin.com/in/krishnakumar-m-073027312"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Krishnakumar M on LinkedIn (opens in a new tab)"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-surface text-ink-soft transition duration-200 hover:-translate-y-0.5 hover:border-brand-soft-line-strong hover:bg-brand-soft hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
-                  >
-                    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true">
-                      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z" />
-                    </svg>
-                  </a>
-                </li>
-              </ul>
+        </div>
+
+        <section
+          aria-labelledby="developer-signature-heading"
+          className="relative mt-14 border-t border-line/70"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(53_109_243/0.10)_0%,transparent_68%)] dark:bg-[radial-gradient(ellipse_at_center,rgb(53_109_243/0.22)_0%,transparent_68%)]"
+          />
+          <div className="relative mx-auto flex max-w-3xl flex-col items-center px-5 py-16 text-center sm:px-6 sm:py-20">
+            <div aria-hidden="true" className="flex w-full max-w-md items-center gap-4">
+              <span className="h-px flex-1 bg-gradient-to-r from-transparent to-brand-soft-line-strong" />
+              <span className="flex h-2.5 w-2.5 rotate-45 items-center justify-center rounded-[2px] border border-brand-soft-line-strong bg-surface">
+                <span className="h-1 w-1 rounded-[1px] bg-accent" />
+              </span>
+              <span className="h-px flex-1 bg-gradient-to-l from-transparent to-brand-soft-line-strong" />
             </div>
 
-            <div className="mt-5 flex flex-col gap-2 text-xs leading-relaxed text-ink-subtle sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-              <p>© {year} {APP_NAME}. Independent educational workspace.</p>
-              <p className="sm:text-right">{INDEPENDENCE_DISCLAIMER}</p>
-            </div>
+            <h2
+              id="developer-signature-heading"
+              className="mt-8 text-balance text-[11px] font-semibold uppercase leading-relaxed tracking-[0.22em] text-ink-subtle sm:text-xs sm:tracking-[0.26em]"
+            >
+              Conceptualized, designed &amp; engineered by
+            </h2>
+
+            <p className="mt-4 bg-gradient-to-r from-brand-800 via-brand-600 to-brand-500 bg-clip-text pb-1 font-display text-[1.75rem] font-semibold leading-tight tracking-[-0.02em] text-transparent sm:text-4xl lg:text-[2.5rem] dark:from-brand-100 dark:via-brand-200 dark:to-brand-300">
+              Krishnakumar M
+            </p>
+
+            <p className="mt-4 text-sm leading-relaxed text-ink-muted sm:text-base">
+              Built with curiosity. Driven by innovation.
+            </p>
+
+            <ul
+              className="mt-8 flex flex-wrap items-center justify-center gap-3"
+              aria-label="Developer social profiles"
+            >
+              <li>
+                <a
+                  href="https://github.com/Krish00i7"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Krishnakumar M on GitHub (opens in a new tab)"
+                  className="group inline-flex min-h-11 items-center gap-2.5 rounded-full border border-line bg-surface/80 px-5 py-2.5 text-sm font-medium text-ink-soft shadow-sm transition duration-200 ease-out hover:border-brand-soft-line-strong hover:bg-brand-soft hover:text-accent hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none"
+                >
+                  <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="currentColor" aria-hidden="true">
+                    <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+                  </svg>
+                  <span>GitHub</span>
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 shrink-0 text-ink-subtle transition duration-200 ease-out group-hover:text-accent motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none"
+                    aria-hidden="true"
+                  />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://linkedin.com/in/krishnakumar-m-073027312"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Krishnakumar M on LinkedIn (opens in a new tab)"
+                  className="group inline-flex min-h-11 items-center gap-2.5 rounded-full border border-line bg-surface/80 px-5 py-2.5 text-sm font-medium text-ink-soft shadow-sm transition duration-200 ease-out hover:border-brand-soft-line-strong hover:bg-brand-soft hover:text-accent hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none"
+                >
+                  <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="currentColor" aria-hidden="true">
+                    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z" />
+                  </svg>
+                  <span>LinkedIn</span>
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 shrink-0 text-ink-subtle transition duration-200 ease-out group-hover:text-accent motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none"
+                    aria-hidden="true"
+                  />
+                </a>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <div className="mx-auto max-w-7xl px-5 pb-10 pt-8 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-2 border-t border-line/70 pt-6 text-xs leading-relaxed text-ink-subtle sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+            <p>© {year} {APP_NAME}. Independent educational workspace.</p>
+            <p className="sm:text-right">{INDEPENDENCE_DISCLAIMER}</p>
           </div>
         </div>
       </footer>
