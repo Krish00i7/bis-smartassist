@@ -4,7 +4,7 @@
 
 An independent, multilingual educational assistant for Indian Standards, BIS certification guidance and BIS services. BIS SmartAssist is an academic project by **Krishnakumar M**.
 
-**Live application:** https://bissmartassist.freebuff.site  
+**Live application:** https://bissmartassist.vercel.app/  
 **Source code:** https://github.com/Krish00i7/bis-smartassist
 
 > BIS SmartAssist is an independent academic project. It is not affiliated with, endorsed by, or an official service of the Bureau of Indian Standards (BIS). It provides educational information, not legal advice or official certification decisions.
@@ -70,7 +70,10 @@ BIS SmartAssist aims to:
 ### Testing and deployment
 - Node.js built-in test runner (`node --test`)
 - TypeScript checks for the frontend and each Edge Function
-- Freebuff Sites for the live deployment; `vercel.json` includes the SPA rewrite for Vercel hosting
+- Vercel hosting with GitHub integration for the primary live deployment
+- Freebuff Sites kept as a fallback deployment
+- Supabase (Postgres, Auth and Edge Functions) as the existing backend
+- `vercel.json` includes the SPA rewrite for Vercel hosting
 - `supabase/config.toml` configures the Edge Function gateway
 
 ## System architecture
@@ -187,7 +190,7 @@ All knowledge tables are default-deny for browser roles. The Edge Functions use 
 ├── package-lock.json
 ├── tsconfig.json
 ├── vite.config.ts
-└── vercel.json                       # SPA rewrite for Vercel
+└── vercel.json                       # Vercel SPA rewrite
 ```
 
 ## Local installation and setup
@@ -351,11 +354,24 @@ The tests use in-memory stores and mocked fetch/Gemini responses. They do not ca
 
 ## Live application
 
-The live deployment is available at:
+The primary live deployment is available at:
+
+**https://bissmartassist.vercel.app/**
+
+The Freebuff Sites deployment remains available as a fallback environment:
 
 **https://bissmartassist.freebuff.site**
 
-The production deployment uses its own Supabase project and deployment secrets, which are not included in this repository.
+Both deployments use the existing Supabase backend. Deployment secrets are not included in this repository.
+
+## Deployment
+
+- **Hosting:** The primary site is hosted on Vercel.
+- **GitHub integration:** The Vercel project is connected to the `Krish00i7/bis-smartassist` GitHub repository. Updates pushed to `main` are deployed to production.
+- **Frontend build:** Vercel builds the Vite frontend with `npm run build` and serves the `dist` output. `vercel.json` rewrites all routes to `index.html` so client-side routes work on refresh and direct links.
+- **Backend:** The deployed frontend connects to the existing Supabase backend for Postgres with Row Level Security, Supabase Auth and the four Edge Functions. No separate application server is used.
+- **Frontend environment variables:** Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Vercel project settings. Never add service-role keys, Gemini keys or worker secrets to `VITE_` variables.
+- **Fallback:** The Freebuff Sites deployment is preserved as a fallback environment.
 
 ## Independent academic project and responsible use
 
