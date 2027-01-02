@@ -7,26 +7,35 @@
  * as records to review, not as a decision that a standard applies.
  */
 
-export type ProductCategoryId =
-  | 'electronics-it'
-  | 'electrical-equipment'
-  | 'construction-materials'
-  | 'food-products'
-  | 'consumer-products'
-  | 'jewellery-precious-metals'
-  | 'other-unsure';
+import {
+  PRODUCT_CATEGORY_DEFINITIONS,
+  analyzeProductBuiltIn,
+  attributeDefinition,
+  attributeLabel,
+  type ProductCategoryId,
+  type ProductProfile,
+} from './icge/productProfile.ts';
+import { retrieveStandards, type RelevanceClass } from './icge/retrieval.ts';
+import { buildRoadmap, type Roadmap } from './icge/roadmap.ts';
 
+export type { ProductCategoryId } from './icge/productProfile.ts';
+export type { ProductProfile } from './icge/productProfile.ts';
+export type { RelevanceClass } from './icge/retrieval.ts';
+export type { Roadmap } from './icge/roadmap.ts';
 export type EntityRole = 'manufacturer' | 'foreign-manufacturer' | 'importer' | 'retailer';
 export type IntendedMarket = 'india' | 'outside-india' | 'unsure';
 export type CertificationStatus = 'not-started' | 'testing-done' | 'licence-or-registration' | 'unsure';
 export type GuidanceNeed = 'schemes' | 'standards' | 'steps' | 'documents' | 'links';
 
 export type CatalogueCategory =
-  | 'Electronics & IT'
   | 'Construction & Materials'
-  | 'Food Products'
+  | 'Consumer Products'
   | 'Electrical Equipment'
-  | 'Consumer Products';
+  | 'Electronics & IT'
+  | 'Food Products'
+  | 'Industrial Equipment'
+  | 'Jewellery'
+  | 'Safety Products';
 
 export interface GuidanceInput {
   productName: string;
@@ -35,6 +44,8 @@ export interface GuidanceInput {
   intendedMarket: IntendedMarket;
   certificationStatus: CertificationStatus;
   guidanceNeeds: GuidanceNeed[];
+  /** Structured product profile from built-in or validated AI product understanding. */
+  productProfile?: ProductProfile | null;
 }
 
 export interface CatalogueStandardLike {
@@ -52,6 +63,19 @@ export interface CatalogueStandardLike {
 
 export type SchemeId = 'product-certification' | 'crs' | 'hallmarking' | 'fmcs';
 
+export type RouteEvidenceClass = 'evidence-supported' | 'conditional' | 'general-reference';
+
+export const ROUTE_EVIDENCE_LABELS: Record<RouteEvidenceClass, string> = {
+  'evidence-supported': 'Evidence-supported route to investigate',
+  conditional: 'Conditional route requiring specific information',
+  'general-reference': 'General scheme reference — insufficient product-specific evidence',
+};
+
+export interface RouteVerificationAction {
+  label: string;
+  url: string;
+}
+
 export interface GuidanceScheme {
   id: SchemeId;
   name: string;
@@ -59,11 +83,30 @@ export interface GuidanceScheme {
   why: string;
   guideTitle: string;
   guideReferenceUrl: string;
+  /** Evidence references that support considering this route. */
+  evidenceRefs?: string[];
+  /** How well confirmed product attributes and approved evidence support this route. */
+  evidenceClass?: RouteEvidenceClass;
+  evidenceLabel?: string;
+  /** Official pages to check before relying on this route. */
+  verificationActions?: RouteVerificationAction[];
 }
 
 export interface GuidanceStandard {
   standard: CatalogueStandardLike;
   reason: string;
+  relevance?: RelevanceClass;
+  relevanceLabel?: string;
+  matchingAttributes?: string[];
+  limitations?: string[];
+}
+
+export interface GuidanceEvidenceSource {
+  id: string;
+  type: 'catalogue' | 'guide' | 'official-page';
+  label: string;
+  reference: string;
+  url: string;
 }
 
 export interface GuidanceStep {
@@ -107,57 +150,17 @@ export interface GuidanceResult {
   limitations: string[];
   confirmationItems: string[];
   guideReferences: GuidanceGuideReference[];
+  /** Confirmed and inferred product understanding used for this result. */
+  productProfile?: ProductProfile | null;
+  /** Limitations of the limited catalogue for this product. */
+  catalogueLimitations?: string[];
+  /** Personalised preparation roadmap with user-tracked completion. */
+  roadmap?: Roadmap;
+  /** Evidence sources that support the guidance. */
+  evidenceSources?: GuidanceEvidenceSource[];
 }
 
-export const PRODUCT_CATEGORY_OPTIONS: {
-  id: ProductCategoryId;
-  label: string;
-  catalogueCategory: CatalogueCategory | null;
-  helper: string;
-}[] = [
-  {
-    id: 'electronics-it',
-    label: 'Electronics & IT goods',
-    catalogueCategory: 'Electronics & IT',
-    helper: 'For example, audio/video equipment, IT equipment, or lithium batteries.',
-  },
-  {
-    id: 'electrical-equipment',
-    label: 'Electrical equipment',
-    catalogueCategory: 'Electrical Equipment',
-    helper: 'For example, household appliances, cables, or cords.',
-  },
-  {
-    id: 'construction-materials',
-    label: 'Construction & materials',
-    catalogueCategory: 'Construction & Materials',
-    helper: 'For example, cement, concrete, or steel reinforcement.',
-  },
-  {
-    id: 'food-products',
-    label: 'Food products',
-    catalogueCategory: 'Food Products',
-    helper: 'For example, drinking water or packaged drinking water.',
-  },
-  {
-    id: 'consumer-products',
-    label: 'Consumer products',
-    catalogueCategory: 'Consumer Products',
-    helper: 'For example, toys or other consumer goods. Choose the jewellery option for gold or silver articles.',
-  },
-  {
-    id: 'jewellery-precious-metals',
-    label: 'Jewellery, gold or silver articles',
-    catalogueCategory: 'Consumer Products',
-    helper: 'For gold or silver jewellery and artefacts where hallmarking may be relevant.',
-  },
-  {
-    id: 'other-unsure',
-    label: 'Other / not sure',
-    catalogueCategory: null,
-    helper: 'Use this when you cannot choose a broad product area. The wizard will not guess a scheme.',
-  },
-];
+export const PRODUCT_CATEGORY_OPTIONS = PRODUCT_CATEGORY_DEFINITIONS;
 
 export const ENTITY_ROLE_OPTIONS: { id: EntityRole; label: string; helper: string }[] = [
   { id: 'manufacturer', label: 'Manufacturer in India', helper: 'You make the product in India.' },
@@ -298,85 +301,136 @@ const BASE_LINKS = {
 
 export const OFFICIAL_BIS_LINKS = BASE_LINKS;
 
-function scheme(
-  id: SchemeId,
-  why: string,
-): GuidanceScheme {
-  switch (id) {
-    case 'product-certification':
-      return {
-        id,
-        name: 'Product Certification (ISI Mark licence)',
-        shortName: 'Product Certification (ISI Mark)',
-        why,
-        guideTitle: GUIDE_REFERENCES['product-certification'].title,
-        guideReferenceUrl: GUIDE_REFERENCES['product-certification'].url,
-      };
-    case 'crs':
-      return {
-        id,
-        name: 'Compulsory Registration Scheme (CRS)',
-        shortName: 'CRS',
-        why,
-        guideTitle: GUIDE_REFERENCES['compulsory-registration-scheme'].title,
-        guideReferenceUrl: GUIDE_REFERENCES['compulsory-registration-scheme'].url,
-      };
-    case 'hallmarking':
-      return {
-        id,
-        name: 'Hallmarking',
-        shortName: 'Hallmarking',
-        why,
-        guideTitle: GUIDE_REFERENCES.hallmarking.title,
-        guideReferenceUrl: GUIDE_REFERENCES.hallmarking.url,
-      };
-    case 'fmcs':
-      return {
-        id,
-        name: 'Foreign Manufacturers Certification Scheme (FMCS)',
-        shortName: 'FMCS',
-        why,
-        guideTitle: GUIDE_REFERENCES['product-certification'].title,
-        guideReferenceUrl: GUIDE_REFERENCES['product-certification'].url,
-      };
-  }
+const SCHEME_VERIFICATION_ACTIONS: Record<SchemeId, RouteVerificationAction[]> = {
+  'product-certification': [
+    { label: 'Product Certification overview', url: GUIDE_REFERENCES['product-certification'].url },
+    { label: 'Product Certification process', url: GUIDE_REFERENCES['isi-mark'].url },
+  ],
+  crs: [
+    {
+      label: 'CRS notified products and scope (Scheme II)',
+      url: GUIDE_REFERENCES['compulsory-registration-scheme'].url,
+    },
+    { label: 'Official CRS portal', url: 'https://crsbis.in/' },
+  ],
+  hallmarking: [{ label: 'Hallmarking overview', url: GUIDE_REFERENCES.hallmarking.url }],
+  fmcs: [{ label: 'Product Certification overview', url: GUIDE_REFERENCES['product-certification'].url }],
+};
+
+function scheme(id: SchemeId, why: string, evidenceClass: RouteEvidenceClass): GuidanceScheme {
+  const base =
+    id === 'product-certification'
+      ? {
+          id,
+          name: 'Product Certification (ISI Mark licence)',
+          shortName: 'Product Certification (ISI Mark)',
+          guideTitle: GUIDE_REFERENCES['product-certification'].title,
+          guideReferenceUrl: GUIDE_REFERENCES['product-certification'].url,
+        }
+      : id === 'crs'
+        ? {
+            id,
+            name: 'Compulsory Registration Scheme (CRS)',
+            shortName: 'CRS',
+            guideTitle: GUIDE_REFERENCES['compulsory-registration-scheme'].title,
+            guideReferenceUrl: GUIDE_REFERENCES['compulsory-registration-scheme'].url,
+          }
+        : id === 'hallmarking'
+          ? {
+              id,
+              name: 'Hallmarking',
+              shortName: 'Hallmarking',
+              guideTitle: GUIDE_REFERENCES.hallmarking.title,
+              guideReferenceUrl: GUIDE_REFERENCES.hallmarking.url,
+            }
+          : {
+              id,
+              name: 'Foreign Manufacturers Certification Scheme (FMCS)',
+              shortName: 'FMCS',
+              guideTitle: GUIDE_REFERENCES['product-certification'].title,
+              guideReferenceUrl: GUIDE_REFERENCES['product-certification'].url,
+            };
+  return {
+    ...base,
+    why,
+    evidenceClass,
+    evidenceLabel: ROUTE_EVIDENCE_LABELS[evidenceClass],
+    evidenceRefs: [base.guideReferenceUrl],
+    verificationActions: SCHEME_VERIFICATION_ACTIONS[id],
+  };
 }
 
-function selectSchemes(input: GuidanceInput): GuidanceScheme[] {
-  if (input.intendedMarket !== 'india') return [];
-  const category = input.productCategory;
-  const role = input.entityRole;
+function routeMatchesSuggestedCategory(profile: ProductProfile | null, category: ProductCategoryId): boolean {
+  if (!profile) return false;
+  if (profile.suggestedCategory === 'other-unsure') return false;
+  return profile.suggestedCategory === category;
+}
 
+/**
+ * Evaluates route relevance from confirmed product attributes and approved
+ * guide evidence. A broad category alone never creates a product-specific
+ * route. Each route is classified as evidence-supported, conditional or a
+ * general scheme reference, and always includes official verification pages.
+ */
+function selectSchemes(input: GuidanceInput, profile: ProductProfile | null): GuidanceScheme[] {
+  if (input.intendedMarket !== 'india') return [];
+  const role = input.entityRole;
   if (role === 'importer') return [];
 
+  const category = input.productCategory;
+  const family = profile?.productFamily ?? 'other-unknown';
+  const attributes = profile?.attributes ?? {};
+  const ambiguous = !profile || profile.ambiguity || family === 'other-unknown';
+  const jewelleryFamily = family === 'gold-jewellery' || family === 'silver-jewellery';
+  const materialKnown = attributes.material === 'gold' || attributes.material === 'silver';
+  const electronicsFamily = family === 'led-television' || family === 'av-equipment' || family === 'mobile-charger';
+  const portableBattery = family === 'battery' && attributes.batteryApplication === 'portable-electronics';
+  const nonPortableBattery =
+    family === 'battery' &&
+    (attributes.batteryApplication === 'industrial-equipment' ||
+      attributes.batteryApplication === 'electric-vehicle' ||
+      attributes.batteryApplication === 'stationary-storage');
+  const electronicsProduct = electronicsFamily || portableBattery;
+  const out: GuidanceScheme[] = [];
+
   if (role === 'retailer') {
-    if (category === 'jewellery-precious-metals') {
-      return [
+    if (jewelleryFamily || category === 'jewellery-precious-metals') {
+      const cls: RouteEvidenceClass = jewelleryFamily && materialKnown ? 'evidence-supported' : 'general-reference';
+      out.push(
         scheme(
           'hallmarking',
-          'The Hallmarking guide covers gold and silver jewellery and artefacts, recognised Assaying and Hallmarking Centres, and jeweller registration. Confirm current retailer duties with BIS.',
+          cls === 'evidence-supported'
+            ? 'The Hallmarking guide covers gold and silver jewellery and artefacts, recognised Assaying and Hallmarking Centres, and jeweller registration. Your product details identify a precious-metal article. Confirm current retailer duties with BIS.'
+            : 'The Hallmarking guide covers gold and silver jewellery and artefacts. Your product description does not confirm a gold or silver article, so this is a general scheme reference only. Confirm whether it applies to your product with BIS.',
+          cls,
         ),
-      ];
+      );
     }
-    return [];
+    return out;
   }
 
   if (role === 'foreign-manufacturer') {
-    if (category === 'jewellery-precious-metals') {
-      return [
+    if (jewelleryFamily || category === 'jewellery-precious-metals') {
+      const cls: RouteEvidenceClass = jewelleryFamily && materialKnown ? 'conditional' : 'general-reference';
+      out.push(
         scheme(
           'hallmarking',
           'The Hallmarking guide covers gold and silver jewellery and artefacts. It does not give a separate overseas route, so confirm the current process with BIS.',
+          cls,
         ),
-      ];
+      );
+      return out;
     }
-    if (category === 'other-unsure') return [];
-    const out: GuidanceScheme[] = [];
-    if (category === 'electronics-it') {
+    if (ambiguous && category === 'other-unsure') return out;
+    if (electronicsProduct || category === 'electronics-it') {
+      const electronicsKnown = electronicsProduct && category === 'electronics-it';
       out.push(
         scheme(
           'crs',
-          'The CRS guide covers notified electronics and IT goods and describes registration by manufacturers after testing. Confirm whether your product is notified and whether this route applies to an overseas manufacturer.',
+          electronicsKnown
+            ? 'The CRS guide covers notified electronics and IT goods and describes registration by manufacturers after testing. Your product details place the product in the electronics and IT area. Confirm whether your exact product is notified and whether this route applies to a manufacturer outside India.'
+            : 'The CRS guide covers notified electronics and IT goods. Your available product details do not show that this specific product is in the notified electronics and IT area, so this is a general scheme reference only. Check the notified product list and scope with BIS.',
+          electronicsKnown ? 'conditional' : 'general-reference',
         ),
       );
     }
@@ -384,39 +438,86 @@ function selectSchemes(input: GuidanceInput): GuidanceScheme[] {
       scheme(
         'fmcs',
         'The Product Certification guide says BIS runs the Foreign Manufacturers Certification Scheme for overseas manufacturers. Each scheme has its own scope, eligibility, and process, so check the official BIS page.',
+        !ambiguous && category !== 'other-unsure' ? 'conditional' : 'general-reference',
       ),
     );
     return out;
   }
 
   // Manufacturer in India.
-  if (category === 'other-unsure') return [];
-  if (category === 'jewellery-precious-metals') {
-    return [
+  if (category === 'other-unsure') return out;
+
+  if (jewelleryFamily || (category === 'jewellery-precious-metals' && ambiguous)) {
+    const cls: RouteEvidenceClass = jewelleryFamily && materialKnown ? 'evidence-supported' : 'conditional';
+    out.push(
       scheme(
         'hallmarking',
-        'The Hallmarking guide covers gold and silver jewellery and artefacts, recognised Assaying and Hallmarking Centres, and the BIS Hallmarking Scheme.',
+        cls === 'evidence-supported'
+          ? 'The Hallmarking guide covers gold and silver jewellery and artefacts, recognised Assaying and Hallmarking Centres, and the BIS Hallmarking Scheme. Your product details identify a gold or silver jewellery product or artefact.'
+          : 'The Hallmarking guide covers gold and silver jewellery and artefacts. Confirm the material, article type and current hallmarking rules with BIS.',
+        cls,
       ),
-    ];
+    );
+    return out;
   }
-  if (category === 'electronics-it') {
-    return [
+
+  if (ambiguous) return out;
+
+  // CRS: only product facts in the electronics and IT area create a conditional route.
+  if (electronicsProduct) {
+    out.push(
       scheme(
         'crs',
-        'The CRS guide covers notified electronics and IT goods. It is a registration scheme based on self-declaration supported by testing, and is different from an ISI mark licence.',
+        'The CRS guide covers notified electronics and IT goods and is a registration scheme based on self-declaration supported by testing. Your product details place the product in the electronics and IT area. Confirm whether your exact product is notified under CRS and check the applicable Indian Standard with BIS.',
+        'conditional',
       ),
+    );
+  } else if (family === 'battery') {
+    out.push(
+      scheme(
+        'crs',
+        'The CRS guide covers notified electronics and IT goods. Your battery details do not confirm a portable electronics application, so the available evidence does not show that this product is a notified electronics or IT good. This is a general scheme reference only. Check the notified product list, scheme scope and applicable Indian Standard with BIS.',
+        'general-reference',
+      ),
+    );
+  } else if (category === 'electronics-it') {
+    out.push(
+      scheme(
+        'crs',
+        'The CRS guide covers notified electronics and IT goods. The product description does not identify an electronics or IT product, so this is a general scheme reference only. Confirm the product scope and notified list with BIS.',
+        'general-reference',
+      ),
+    );
+  }
+
+  // Product Certification: never derived from a broad category alone.
+  if (nonPortableBattery || (family === 'battery' && !portableBattery)) {
+    out.push(
       scheme(
         'product-certification',
-        'The Product Certification guide covers the BIS Standard Mark (ISI mark) licence. Product certification is generally voluntary, unless a Quality Control Order requires compliance for the product.',
+        'The Product Certification guide covers the BIS Standard Mark (ISI mark) licence and conformity assessment. The available catalogue has no product-specific record for this battery application, so exact applicability is not established. This is a general scheme reference only. Check the current Quality Control Order and applicable Indian Standard with BIS.',
+        'general-reference',
       ),
-    ];
+    );
+  } else if (!routeMatchesSuggestedCategory(profile, category)) {
+    out.push(
+      scheme(
+        'product-certification',
+        'The Product Certification guide covers the BIS Standard Mark (ISI mark) licence and conformity assessment. Your selected broad category differs from the product classification, so product-specific route relevance is not established. This is a general scheme reference only. Confirm the right product area, Quality Control Order and Indian Standard with BIS.',
+        'general-reference',
+      ),
+    );
+  } else {
+    out.push(
+      scheme(
+        'product-certification',
+        'The Product Certification guide covers the BIS Standard Mark (ISI mark) licence and conformity assessment, and product certification is generally voluntary unless a Quality Control Order requires compliance. Your product details place the product in this broad area. Confirm whether a Quality Control Order applies and identify the applicable Indian Standard with BIS.',
+        'conditional',
+      ),
+    );
   }
-  return [
-    scheme(
-      'product-certification',
-      'The Product Certification guide covers conformity assessment and the BIS Standard Mark (ISI mark) licence. Product certification is generally voluntary, unless a Quality Control Order requires compliance for the product.',
-    ),
-  ];
+
+  return out;
 }
 
 const STEPS_BY_SCHEME: Record<SchemeId, Omit<GuidanceStep, 'schemeId' | 'schemeName'>[]> = {
@@ -552,66 +653,25 @@ function buildSteps(schemes: GuidanceScheme[]): GuidanceStep[] {
   );
 }
 
-const STOP_WORDS = new Set([
-  'and',
-  'for',
-  'the',
-  'with',
-  'from',
-  'that',
-  'this',
-  'product',
-  'products',
-  'goods',
-  'item',
-  'items',
-]);
-
-function productTokens(productName: string): string[] {
-  return Array.from(
-    new Set(
-      productName
-        .toLowerCase()
-        .split(/[^a-z0-9]+/)
-        .filter((token) => token.length >= 3 && !STOP_WORDS.has(token)),
-    ),
-  );
-}
-
-function isJewelleryStandard(standard: CatalogueStandardLike): boolean {
-  const haystack = `${standard.is_number} ${standard.title} ${standard.description}`;
-  return /gold|silver|jewell?ery|artefact|fineness|hallmark|precious/i.test(haystack);
-}
-
 export function selectCatalogueStandards(
   input: GuidanceInput,
   standards: CatalogueStandardLike[],
 ): GuidanceStandard[] {
-  const categoryOption = PRODUCT_CATEGORY_OPTIONS.find((item) => item.id === input.productCategory);
-  if (!categoryOption?.catalogueCategory) return [];
-  const catalogueCategory = categoryOption.catalogueCategory;
-  let candidates = standards.filter(
-    (standard) => standard.category === catalogueCategory && standard.review_status === 'published',
+  const profile =
+    input.productProfile ??
+    analyzeProductBuiltIn(input.productName, { selectedCategory: input.productCategory });
+  const retrieval = retrieveStandards(
+    { productName: input.productName, productCategory: input.productCategory, profile },
+    standards,
   );
-  if (input.productCategory === 'jewellery-precious-metals') {
-    candidates = candidates.filter(isJewelleryStandard);
-  }
-  const tokens = productTokens(input.productName);
-  const score = (standard: CatalogueStandardLike): number => {
-    if (tokens.length === 0) return 0;
-    const haystack = `${standard.is_number} ${standard.title} ${standard.description}`.toLowerCase();
-    return tokens.reduce((total, token) => total + (haystack.includes(token) ? 1 : 0), 0);
-  };
-  return candidates
-    .slice()
-    .sort((a, b) => score(b) - score(a) || a.is_number.localeCompare(b.is_number))
-    .map((standard) => ({
-      standard,
-      reason:
-        input.productCategory === 'jewellery-precious-metals'
-          ? 'This catalogue record in Consumer Products mentions gold, silver, jewellery, fineness, or marking. Review it against your specific article. A catalogue match does not show that the standard applies.'
-          : `This record is listed in the ${catalogueCategory} category. A broad category match does not show that the standard applies to your product.`,
-    }));
+  return retrieval.standards.map((item) => ({
+    standard: item.standard,
+    reason: item.reason,
+    relevance: item.relevance,
+    relevanceLabel: item.relevanceLabel,
+    matchingAttributes: item.matchingAttributes,
+    limitations: item.limitations,
+  }));
 }
 
 function addChecklistItem(
@@ -621,10 +681,21 @@ function addChecklistItem(
   if (!items.some((existing) => existing.id === item.id)) items.push(item);
 }
 
-function buildChecklist(input: GuidanceInput, schemes: GuidanceScheme[]): GuidanceChecklistItem[] {
+function buildChecklist(
+  input: GuidanceInput,
+  schemes: GuidanceScheme[],
+  hasStandards: boolean,
+): GuidanceChecklistItem[] {
   const items: GuidanceChecklistItem[] = [];
   if (schemes.length === 0) return items;
   const ids = new Set(schemes.map((item) => item.id));
+
+  addChecklistItem(items, {
+    id: 'profile-confirmed',
+    label: 'Confirm the product profile and category',
+    detail:
+      'Check the product description, confirmed attributes and selected category. A suggested classification is a starting point for review, not a regulatory decision.',
+  });
 
   addChecklistItem(items, {
     id: 'product-and-location',
@@ -632,6 +703,15 @@ function buildChecklist(input: GuidanceInput, schemes: GuidanceScheme[]): Guidan
     detail:
       'Write down the product name, type or model, and manufacturing location. The guides state that a BIS licence is tied to the product and manufacturing location approved by BIS.',
   });
+
+  if (hasStandards) {
+    addChecklistItem(items, {
+      id: 'review-standards',
+      label: 'Review the recommended catalogue records and confirm their scope',
+      detail:
+        'Open each recommended record and its official BIS link. The relevance label is retrieval relevance only; confirm the scope, version and amendments before you rely on a record.',
+    });
+  }
 
   if (ids.has('product-certification') || ids.has('crs') || ids.has('fmcs')) {
     addChecklistItem(items, {
@@ -826,6 +906,24 @@ export function wantsGuidanceNeed(needs: GuidanceNeed[], need: GuidanceNeed): bo
   return normalized.length === 0 || normalized.includes(need);
 }
 
+function unresolvedProfileAttributes(profile: ProductProfile | null): string[] {
+  if (!profile) return [];
+  const out: string[] = [];
+  for (const key of profile.missingInformation) {
+    const definition = attributeDefinition(key);
+    const value = profile.attributes[key];
+    if (!value) out.push(`${definition?.label ?? key} is not confirmed yet.`);
+    else if (value === 'not-sure') out.push(`${definition?.label ?? key} is marked Not sure.`);
+  }
+  for (const [key, value] of Object.entries(profile.attributes)) {
+    if (value !== 'not-sure') continue;
+    const definition = attributeDefinition(key as Parameters<typeof attributeDefinition>[0]);
+    const note = `${definition?.label ?? key} is marked ${attributeLabel(key as Parameters<typeof attributeLabel>[0], value)}.`;
+    if (!out.includes(note)) out.push(note);
+  }
+  return out;
+}
+
 export function generateGuidance(
   rawInput: GuidanceInput,
   standards: CatalogueStandardLike[],
@@ -837,13 +935,17 @@ export function generateGuidance(
     intendedMarket: rawInput.intendedMarket,
     certificationStatus: rawInput.certificationStatus,
     guidanceNeeds: normalizeNeeds(rawInput.guidanceNeeds),
+    productProfile: rawInput.productProfile ?? null,
   };
   const reasons: string[] = [];
   if (input.productName.length < 2) {
     reasons.push('Enter a product name with at least 2 characters.');
   }
 
-  const schemes = selectSchemes(input);
+  const profile =
+    input.productProfile ??
+    analyzeProductBuiltIn(input.productName, { selectedCategory: input.productCategory });
+  const schemes = selectSchemes(input, profile);
   if (input.intendedMarket === 'outside-india') {
     reasons.push(
       'The original guides cover Indian BIS schemes. This wizard does not have verified information about certification requirements for markets outside India.',
@@ -875,24 +977,94 @@ export function generateGuidance(
     schemes.length === 0
   ) {
     reasons.push(
-      'No potentially applicable scheme is supported by the verified guides for this combination. Check the official BIS website or ask the AI Assistant for a general explanation.',
+      'No certification route is established from the available verified evidence for this combination. Check the official BIS website or ask the AI Assistant for a general explanation.',
+    );
+  }
+  const hasProductSpecificRoute = schemes.some((item) => item.evidenceClass !== 'general-reference');
+  if (input.intendedMarket === 'india' && schemes.length > 0 && !hasProductSpecificRoute) {
+    reasons.push(
+      'No product-specific certification route is established from the available verified evidence. The schemes shown are general scheme references only; confirm applicability with BIS before you rely on them.',
     );
   }
 
-  const standardsForGuidance =
-    reasons.some((reason) => reason.includes('intended market')) || input.intendedMarket !== 'india'
-      ? []
-      : selectCatalogueStandards(input, standards);
+  const retrieval =
+    input.intendedMarket !== 'india' || input.productName.length < 2
+      ? { standards: [], limitations: [] as string[], searchedCount: 0 }
+      : retrieveStandards(
+          { productName: input.productName, productCategory: input.productCategory, profile },
+          standards,
+        );
+  const standardsForGuidance: GuidanceStandard[] = retrieval.standards.map((item) => ({
+    standard: item.standard,
+    reason: item.reason,
+    relevance: item.relevance,
+    relevanceLabel: item.relevanceLabel,
+    matchingAttributes: item.matchingAttributes,
+    limitations: item.limitations,
+  }));
+  const catalogueLimitations = [...retrieval.limitations];
+  if (profile.ambiguity && input.productName.length >= 2) {
+    catalogueLimitations.push(
+      'The product description is too general to confirm a classification. Add the product type, material or intended use for more precise guidance.',
+    );
+  }
   const uniqueReasons = Array.from(new Set(reasons));
   const sufficient = uniqueReasons.length === 0 && schemes.length > 0;
   const steps = buildSteps(schemes);
-  const checklist = buildChecklist(input, schemes);
+  const checklist = buildChecklist(input, schemes, standardsForGuidance.length > 0);
   const links = buildLinks(schemes);
   const includesStandards = wantsGuidanceNeed(input.guidanceNeeds, 'standards');
+  const roadmap = buildRoadmap({
+    checklist,
+    links,
+    confirmationItems: GUIDANCE_CONFIRMATION_ITEMS,
+    unresolvedAttributes: unresolvedProfileAttributes(profile),
+    hasStandards: standardsForGuidance.length > 0,
+    steps,
+  });
+  const guideReferences = buildGuideReferences(schemes, includesStandards);
+  const evidenceSources: GuidanceEvidenceSource[] = [
+    ...standardsForGuidance.map((item) => ({
+      id: item.standard.id,
+      type: 'catalogue' as const,
+      label: `${item.standard.is_number} — ${item.standard.title}`,
+      reference: `BIS Standards Portal · last verified ${item.standard.last_verified_at ?? 'not recorded'}`,
+      url: item.standard.official_reference_url,
+    })),
+    ...guideReferences.map((guide) => ({
+      id: guide.slug,
+      type: 'guide' as const,
+      label: guide.title,
+      reference: 'BIS SmartAssist original educational guide',
+      url: guide.url,
+    })),
+  ];
 
-  const summary = sufficient
-    ? `Potentially relevant routes for ${input.productName}: ${schemes.map((item) => item.shortName).join(', ')}. These routes are options to verify with BIS, not a decision that any scheme applies or is mandatory for your product.`
-    : 'The wizard could not identify a supported route from the information given. It has not guessed a scheme and has not decided legal compliance. Check the official BIS website or ask the AI Assistant for general educational information.';
+  const routeSummary = schemes
+    .map((item) => `${item.shortName} (${item.evidenceClass === 'evidence-supported' ? 'evidence-supported' : item.evidenceClass === 'conditional' ? 'conditional' : 'general reference only'})`)
+    .join(', ');
+  const summary =
+    schemes.length === 0
+      ? 'The wizard could not establish a certification route from the information and verified evidence available. It has not guessed a scheme and has not decided legal compliance. Check the official BIS website or ask the AI Assistant for general educational information.'
+      : hasProductSpecificRoute
+        ? `Routes to verify with BIS for ${input.productName}: ${routeSummary}. These are options to investigate and confirm, not a decision that any scheme applies or is mandatory for your product.`
+        : `No product-specific certification route is established from the available verified evidence for ${input.productName}. General scheme references only: ${routeSummary}. Confirm applicability with BIS before you rely on them.`;
+
+  const limitations = [...GUIDANCE_LIMITATIONS];
+  if (profile.ambiguity) {
+    limitations.push(
+      'The product description is too general to confirm a classification. Add the product type, material or intended use for more precise guidance.',
+    );
+  }
+  if (profile.suggestedCategory !== 'other-unsure' && profile.suggestedCategory !== input.productCategory) {
+    limitations.push(
+      `Product understanding suggests ${labelForProductCategory(profile.suggestedCategory)} while your selected category is ${labelForProductCategory(input.productCategory)}. Your selection is kept. Potential routes follow your selected category, so review the suggestion or change the category if it is wrong.`,
+    );
+  }
+  for (const note of unresolvedProfileAttributes(profile)) {
+    limitations.push(`Unresolved product detail: ${note} Confirm it before relying on catalogue relevance.`);
+  }
+  const uniqueLimitations = Array.from(new Set(limitations));
 
   return {
     sufficient,
@@ -904,9 +1076,13 @@ export function generateGuidance(
     steps,
     checklist,
     links,
-    limitations: GUIDANCE_LIMITATIONS,
+    limitations: uniqueLimitations,
     confirmationItems: GUIDANCE_CONFIRMATION_ITEMS,
-    guideReferences: buildGuideReferences(schemes, includesStandards),
+    guideReferences,
+    productProfile: profile,
+    catalogueLimitations: Array.from(new Set(catalogueLimitations)),
+    roadmap,
+    evidenceSources,
   };
 }
 
@@ -918,6 +1094,7 @@ export function emptyGuidanceInput(): GuidanceInput {
     intendedMarket: 'india',
     certificationStatus: 'not-started',
     guidanceNeeds: [...ALL_GUIDANCE_NEEDS],
+    productProfile: null,
   };
 }
 

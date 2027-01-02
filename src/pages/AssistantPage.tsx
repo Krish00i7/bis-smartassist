@@ -7,7 +7,7 @@ import {
   type FormEvent,
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
-import { useOutletContext, useSearchParams } from 'react-router-dom';
+import { useLocation, useOutletContext, useSearchParams } from 'react-router-dom';
 import {
   ArrowUp,
   ArrowUpRight,
@@ -31,6 +31,14 @@ import { SUGGESTED_PROMPTS } from '../data/assistant';
 import { LANGUAGES } from '../data/languages';
 import { useAppState } from '../context/AppStateContext';
 import { APP_NAME, INDEPENDENCE_DISCLAIMER } from '../lib/brand';
+import {
+  GUIDANCE_CONTEXT_PROMPTS,
+  clearConversationGuidanceContext,
+  readConversationGuidanceContext,
+  readGuidanceAssistantEnvelope,
+  storeConversationGuidanceContext,
+  type GuidanceAssistantEnvelope,
+} from '../lib/guidanceBridge';
 import type { ChatMessage, Citation } from '../types';
 
 export function AssistantPage() {
@@ -54,9 +62,12 @@ export function AssistantPage() {
   const outletContext = useOutletContext<{ onOpenNav?: () => void; navOpen?: boolean } | null>();
 
   const [searchParams] = useSearchParams();
- const standardId = searchParams.get('standardId');
- const conversationParam = searchParams.get('conversation');
- const [input, setInput] = useState('');
+  const location = useLocation();
+  const standardId = searchParams.get('standardId');
+  const conversationParam = searchParams.get('conversation');
+  const guidanceParam = searchParams.get('guidance');
+  const [guidanceContext, setGuidanceContext] = useState<GuidanceAssistantEnvelope | null>(null);
+  const [input, setInput] = useState('');
   const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
   const [historyCollapsed, setHistoryCollapsed] = useState(false);
   const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
@@ -76,6 +87,15 @@ export function AssistantPage() {
   const hasMessages = Boolean(activeConversation && messageCount > 0);
   const hasContent = hasMessages || pendingQuestion !== null || sending;
 
+  // Load the guidance context from router state or session storage. The server
+  // validates the context and verifies saved-session ownership again.
+  useEffect(() => {
+    const stateRecord = location.state as { guidanceContext?: GuidanceAssistantEnvelope } | null;
+    const fromState = stateRecord?.guidanceContext ?? null;
+    const loaded = fromState ?? readGuidanceAssistantEnvelope(guidanceParam);
+    if (loaded) setGuidanceContext(loaded);
+  }, [guidanceParam, location.state]);
+
   // Pre-fill the composer when another page links here with a draft question.
   useEffect(() => {
     if (prefilledRef.current) return;
@@ -85,6 +105,13 @@ export function AssistantPage() {
       setInput(draft);
     }
   }, [searchParams]);
+
+  // Restore the saved guidance context when a conversation is reopened in this browser session.
+  useEffect(() => {
+    if (!activeConversationId || guidanceContext) return;
+    const stored = readConversationGuidanceContext(activeConversationId);
+    if (stored) setGuidanceContext(stored);
+  }, [activeConversationId, guidanceContext]);
 
   // Open a saved conversation when the dashboard or another page links to it.
   useEffect(() => {
@@ -132,16 +159,20 @@ export function AssistantPage() {
   async function submitCurrentInput() {
     const text = input.trim();
     if (!text || sending) return;
- setInput('');
+    setInput('');
     setPendingQuestion(text);
-    let ok = false;
+    const activeGuidance = guidanceContext;
+    let sent: { ok: boolean; conversationId: string | null } = { ok: false, conversationId: null };
     try {
-      ok = await sendMessage(activeConversationId, text, standardId);
+      sent = await sendMessage(activeConversationId, text, standardId, activeGuidance?.request ?? null);
     } finally {
       setPendingQuestion(null);
     }
-    if (!ok) {
+    if (!sent.ok) {
       setInput((current) => (current.trim() ? current : text));
+    } else if (activeGuidance && sent.conversationId) {
+      // Keep the same guidance context for follow-up messages in this conversation.
+      storeConversationGuidanceContext(sent.conversationId, activeGuidance);
     }
     textareaRef.current?.focus();
   }
@@ -162,15 +193,22 @@ export function AssistantPage() {
   function handleNewChat() {
     if (sending) return;
     setActiveConversationId(null);
- setInput('');
+    setGuidanceContext(null);
+    setInput('');
     setHistoryDrawerOpen(false);
     setSourcesCitations(null);
     clearSendError();
     textareaRef.current?.focus();
   }
 
+  function handleClearGuidanceContext() {
+    if (activeConversationId) clearConversationGuidanceContext(activeConversationId);
+    setGuidanceContext(null);
+  }
+
   function handleSelectConversation(id: string) {
     setActiveConversationId(id);
+    setGuidanceContext(readConversationGuidanceContext(id));
     setHistoryDrawerOpen(false);
     setSourcesCitations(null);
     clearSendError();
@@ -351,6 +389,51 @@ export function AssistantPage() {
               </Notice>
             ) : null}
 
+            {guidanceContext ? (
+              <div
+                role="status"
+                aria-label="Guidance context"
+                className="mb-4 flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-brand-soft-line bg-brand-soft/40 px-4 py-3"
+              >
+                <div className="min-w-0">
+                  <p className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-accent">
+                    Guidance context
+                    <span className="rounded-full border border-brand-soft-line bg-surface px-2 py-0.5 text-[10px] font-semibold normal-case tracking-normal text-ink-muted">
+                      {guidanceContext.display.savedSession ? 'Saved guidance session' : 'Unsaved guidance result'}
+                    </span>
+                  </p>
+                  <p className="mt-1 truncate text-sm font-semibold text-ink">
+                    {guidanceContext.display.productName}
+                  </p>
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-ink-muted">
+                    {guidanceContext.display.categoryLabel}
+                    {guidanceContext.display.roleLabel ? ` · ${guidanceContext.display.roleLabel}` : ''}
+                    {guidanceContext.display.marketLabel ? ` · ${guidanceContext.display.marketLabel}` : ''}
+                    {` · ${guidanceContext.display.routeCount} potential route${guidanceContext.display.routeCount === 1 ? '' : 's'} · ${guidanceContext.display.standardCount} catalogue record${guidanceContext.display.standardCount === 1 ? '' : 's'}`}
+                  </p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-ink-subtle">
+                    Answers use this product context and verified sources only. It is not a legal or BIS decision.
+                  </p>
+                </div>
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleClearGuidanceContext}
+                    className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[11px] font-semibold text-ink-soft transition hover:border-line-strong hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                  >
+                    Clear context
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNewChat}
+                    className="rounded-lg bg-surface px-2.5 py-1.5 text-[11px] font-semibold text-accent shadow-sm transition hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                  >
+                    Start independent chat
+                  </button>
+                </div>
+              </div>
+            ) : null}
+
             {!hasContent ? (
  <div className="flex flex-1 flex-col items-center justify-center py-10 text-center">
  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-lg shadow-brand-600/25">
@@ -374,10 +457,10 @@ export function AssistantPage() {
 
  <div className="mt-7 w-full max-w-2xl">
  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-subtle ">
-                    Suggested prompts
+                    {guidanceContext ? 'Ask about this guidance' : 'Suggested prompts'}
                   </p>
  <div className="mt-2.5 flex flex-col gap-2">
-                    {SUGGESTED_PROMPTS.map((prompt) => (
+                    {(guidanceContext ? GUIDANCE_CONTEXT_PROMPTS : SUGGESTED_PROMPTS).map((prompt) => (
                       <button
                         key={prompt}
  type="button"

@@ -22,6 +22,7 @@ dist-ssr/
 # Private permission evidence and internal development material
 /BIS_PERMISSION_EVIDENCE.md
 /DEPLOYMENT_READINESS.md
+/ICGE_*.md
 /supabase/KNOWLEDGE_BASE_BACKEND_PLAN.md
 /supabase/functions/kb-admin/README.md
 /supabase/functions/kb-ingest/README.md
@@ -37,3 +38,6 @@ shots/
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Release rollback artifacts (local only)
+/.release-rollback/

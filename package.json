@@ -14,6 +14,8 @@
     "typecheck:kb-ingest": "tsc -p supabase/functions/kb-ingest/tsconfig.json",
     "test:kb-chat": "node --test supabase/functions/kb-chat/tests/*.test.ts",
     "typecheck:kb-chat": "tsc -p supabase/functions/kb-chat/tsconfig.json",
+    "test:kb-guidance": "node --test supabase/functions/kb-guidance/tests/*.test.ts",
+    "typecheck:kb-guidance": "tsc -p supabase/functions/kb-guidance/tsconfig.json",
     "test:kb-embed": "node --test supabase/functions/kb-embed/tests/*.test.ts",
     "typecheck:kb-embed": "tsc -p supabase/functions/kb-embed/tsconfig.json",
     "test:guidance": "node --test tests/*.test.ts",

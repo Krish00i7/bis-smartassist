@@ -4,6 +4,7 @@ import type {
   AppendChatResult,
   CatalogueStandardRow,
   ConversationRow,
+  GuidanceSessionRow,
   KbChatStore,
   MessageRow,
   RetrievedChunk,
@@ -41,6 +42,28 @@ export function normalizeCitations(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
+const STANDARD_COLUMNS =
+  'id, is_number, title, publication_year, category, description, standard_status, official_reference_url, last_verified_at, review_status';
+
+function mapStandardRow(data: unknown): CatalogueStandardRow | null {
+  if (!data || !isStoreRecord(data)) return null;
+  return {
+    id: String(data.id ?? ''),
+    is_number: String(data.is_number ?? ''),
+    title: String(data.title ?? ''),
+    publication_year: Number(data.publication_year ?? 0),
+    category: String(data.category ?? ''),
+    description: String(data.description ?? ''),
+    standard_status: String(data.standard_status ?? ''),
+    official_reference_url: String(data.official_reference_url ?? ''),
+    last_verified_at:
+      typeof data.last_verified_at === 'string' && data.last_verified_at.length > 0
+        ? data.last_verified_at
+        : null,
+    review_status: String(data.review_status ?? ''),
+  };
+}
+
 export function createSupabaseKbChatStore(client: SupabaseClient): KbChatStore {
   return {
     async getConversationForUser(conversationId: string, userId: string): Promise<ConversationRow | null> {
@@ -61,29 +84,52 @@ export function createSupabaseKbChatStore(client: SupabaseClient): KbChatStore {
         'getPublishedStandardById',
         client
           .from('standards_catalogue')
-          .select(
-            'id, is_number, title, publication_year, category, description, standard_status, official_reference_url, last_verified_at, review_status',
-          )
+          .select(STANDARD_COLUMNS)
           .eq('id', standardId)
           .eq('review_status', 'published')
+          .maybeSingle(),
+      );
+      return mapStandardRow(data);
+    },
+
+    async getGuidanceSessionForUser(sessionId: string, userId: string): Promise<GuidanceSessionRow | null> {
+      // Ownership is enforced in the query: user_id must match the verified token user.
+      const data = await expectResult(
+        'getGuidanceSessionForUser',
+        client
+          .from('guidance_sessions')
+          .select('id, product_name, product_category, entity_role, intended_market, certification_status, result')
+          .eq('id', sessionId)
+          .eq('user_id', userId)
           .maybeSingle(),
       );
       if (!data || !isStoreRecord(data)) return null;
       return {
         id: String(data.id ?? ''),
-        is_number: String(data.is_number ?? ''),
-        title: String(data.title ?? ''),
-        publication_year: Number(data.publication_year ?? 0),
-        category: String(data.category ?? ''),
-        description: String(data.description ?? ''),
-        standard_status: String(data.standard_status ?? ''),
-        official_reference_url: String(data.official_reference_url ?? ''),
-        last_verified_at:
-          typeof data.last_verified_at === 'string' && data.last_verified_at.length > 0
-            ? data.last_verified_at
-            : null,
-        review_status: String(data.review_status ?? ''),
+        product_name: String(data.product_name ?? ''),
+        product_category: String(data.product_category ?? ''),
+        entity_role: String(data.entity_role ?? ''),
+        intended_market: String(data.intended_market ?? ''),
+        certification_status: String(data.certification_status ?? ''),
+        result: data.result ?? null,
       };
+    },
+
+    async listPublishedStandards(limit: number): Promise<CatalogueStandardRow[]> {
+      const bounded = Math.min(200, Math.max(1, Math.round(limit)));
+      const data = await expectResult(
+        'listPublishedStandards',
+        client
+          .from('standards_catalogue')
+          .select(STANDARD_COLUMNS)
+          .eq('review_status', 'published')
+          .order('is_number', { ascending: true })
+          .limit(bounded),
+      );
+      if (!Array.isArray(data)) return [];
+      return data
+        .map((row) => mapStandardRow(row))
+        .filter((row): row is CatalogueStandardRow => row !== null);
     },
 
     async listRecentMessages(conversationId: string, limit: number): Promise<MessageRow[]> {

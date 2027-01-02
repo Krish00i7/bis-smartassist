@@ -17,6 +17,7 @@ import {
   updateConversationLanguageForUser,
 } from '../lib/chat';
 import { KNOWLEDGE_SOURCES_STORAGE_KEY } from '../lib/knowledge';
+import type { GuidanceChatContextInput } from '../lib/icge/guidanceContext.ts';
 import { readStorage, removeStorage, writeStorage } from '../lib/storage';
 import { useAuth } from './AuthContext';
 import type { ActivityKind, Conversation, Preferences, RecentActivity } from '../types';
@@ -89,7 +90,12 @@ interface AppStateValue {
   sendError: string | null;
   clearSendError: () => void;
   refreshConversations: () => void;
-  sendMessage: (conversationId: string | null, text: string, standardId?: string | null) => Promise<boolean>;
+  sendMessage: (
+    conversationId: string | null,
+    text: string,
+    standardId?: string | null,
+    guidanceContext?: GuidanceChatContextInput | null,
+  ) => Promise<{ ok: boolean; conversationId: string | null }>;
   updateConversationLanguage: (conversationId: string, language: string) => void;
   deleteConversation: (id: string) => void;
 
@@ -212,14 +218,19 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const clearCompare = useCallback(() => setCompareIds([]), []);
 
   const sendMessage = useCallback(
-    async (conversationId: string | null, text: string, standardId?: string | null): Promise<boolean> => {
+    async (
+      conversationId: string | null,
+      text: string,
+      standardId?: string | null,
+      guidanceContext?: GuidanceChatContextInput | null,
+    ): Promise<{ ok: boolean; conversationId: string | null }> => {
       const content = text.replace(/\s+/g, ' ').trim();
-      if (!content) return false;
+      if (!content) return { ok: false, conversationId: null };
       if (!userId) {
         setSendError('Sign in to send messages.');
-        return false;
+        return { ok: false, conversationId: null };
       }
-      if (sending) return false;
+      if (sending) return { ok: false, conversationId: null };
 
       const existing = conversationId
         ? conversations.find((item) => item.id === conversationId)
@@ -236,10 +247,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           standardId: standardId ?? null,
           message: content,
           language,
+          guidanceContext: guidanceContext ?? null,
         });
         if (!res.ok) {
           setSendError(chatErrorMessage(res));
-          return false;
+          return { ok: false, conversationId: null };
         }
 
         const updated: Conversation = {
@@ -265,7 +277,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         });
         setActiveConversationId(updated.id);
         if (!existing) addActivity('assistant', 'Started a new chat', updated.title);
-        return true;
+        return { ok: true, conversationId: updated.id };
       } finally {
         setSending(false);
       }

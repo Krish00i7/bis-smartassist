@@ -1,7 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  CATALOGUE_CATEGORIES,
+  CATALOGUE_CATEGORY_MAPPINGS,
+  analyzeProductBuiltIn,
+} from '../src/lib/icge/productProfile.ts';
+import {
   ALL_GUIDANCE_NEEDS,
+  PRODUCT_CATEGORY_OPTIONS,
   checklistProgressCount,
   generateGuidance,
   validateGuidanceStep,
@@ -81,16 +87,25 @@ function input(overrides: Partial<GuidanceInput> = {}): GuidanceInput {
   };
 }
 
-test('electronics manufacturer in India gets CRS and Product Certification as potential routes with catalogue records', () => {
+test('lithium battery with unknown application gets general scheme references only, not product-specific routes', () => {
   const result = generateGuidance(input(), CATALOGUE);
-  assert.equal(result.sufficient, true);
+  assert.equal(result.sufficient, false);
   assert.deepEqual(result.schemes.map((item) => item.id), ['crs', 'product-certification']);
+  assert.ok(result.schemes.every((item) => item.evidenceClass === 'general-reference'));
+  assert.ok(result.schemes.every((item) => item.verificationActions && item.verificationActions.length > 0));
+  assert.ok(result.insufficientReasons.some((line) => /No product-specific certification route is established/i.test(line)));
+  assert.match(result.summary, /No product-specific certification route is established/i);
   assert.match(result.schemes[0].why, /notified electronics and IT goods/i);
   assert.deepEqual(
-    result.standards.map((item) => item.standard.is_number).sort(),
-    ['IS 16046 (Part 2):2018', 'IS/IEC 62368 (Part 1):2023'],
+    result.standards.map((item) => item.standard.is_number),
+    ['IS 16046 (Part 2):2018'],
   );
+  assert.equal(result.standards[0].relevance, 'conditional');
+  assert.equal(result.standards[0].relevanceLabel, 'Conditional match');
   assert.ok(result.standards.every((item) => /does not show that the standard applies/i.test(item.reason)));
+  assert.ok(result.productProfile);
+  assert.ok(result.roadmap && result.roadmap.stages.length > 0);
+  assert.ok(result.limitations.length > 0);
   assert.ok(result.steps.some((step) => step.schemeId === 'crs'));
   assert.ok(result.steps.some((step) => step.schemeId === 'product-certification'));
   assert.ok(result.checklist.some((item) => item.id === 'crs-notification'));
@@ -98,6 +113,97 @@ test('electronics manufacturer in India gets CRS and Product Certification as po
   assert.ok(result.links.some((link) => link.url === 'https://crsbis.in/'));
   assert.ok(result.limitations.some((line) => /not legal advice/i.test(line)));
   assert.ok(result.confirmationItems.some((line) => /exact product is covered/i.test(line)));
+});
+
+test('portable lithium-ion battery manufacturer gets conditional CRS and Product Certification routes with catalogue records', () => {
+  const result = generateGuidance(
+    input({
+      productName: 'Portable lithium-ion battery pack',
+      productCategory: 'electronics-it',
+      productProfile: {
+        ...analyzeProductBuiltIn('Portable lithium-ion battery pack', { selectedCategory: 'electronics-it' }),
+        attributes: { batteryForm: 'pack', batteryApplication: 'portable-electronics', batteryChemistry: 'lithium-ion' },
+        attributeSources: {
+          batteryForm: 'inferred',
+          batteryApplication: 'user-confirmed',
+          batteryChemistry: 'user-confirmed',
+        },
+        missingInformation: [],
+      },
+    }),
+    CATALOGUE,
+  );
+  assert.equal(result.sufficient, true);
+  assert.deepEqual(result.schemes.map((item) => item.id), ['crs', 'product-certification']);
+  assert.ok(result.schemes.every((item) => item.evidenceClass === 'conditional'));
+  assert.deepEqual(result.standards.map((item) => item.standard.is_number), ['IS 16046 (Part 2):2018']);
+  assert.equal(result.standards[0].relevance, 'strong');
+  assert.ok(result.standards.every((item) => /does not show that the standard applies/i.test(item.reason)));
+  assert.ok(result.productProfile);
+  assert.ok(result.roadmap && result.roadmap.stages.length > 0);
+  const flattenedSteps = result.roadmap?.stages.flatMap((stage) => stage.guidanceSteps ?? []) ?? [];
+  assert.ok(flattenedSteps.length > 0);
+  assert.ok(flattenedSteps.some((step) => /Confirm that the product is notified under CRS/i.test(step.title)));
+  assert.ok(result.limitations.length > 0);
+  assert.ok(result.steps.some((step) => step.schemeId === 'crs'));
+  assert.ok(result.steps.some((step) => step.schemeId === 'product-certification'));
+  assert.ok(result.checklist.some((item) => item.id === 'crs-notification'));
+  assert.ok(result.checklist.some((item) => item.id === 'pc-test-report'));
+  assert.ok(result.links.some((link) => link.url === 'https://crsbis.in/'));
+  assert.ok(result.limitations.some((line) => /not legal advice/i.test(line)));
+  assert.ok(result.confirmationItems.some((line) => /exact product is covered/i.test(line)));
+});
+
+test('industrial lithium battery does not present CRS or Product Certification as product-specific routes', () => {
+  const baseline = analyzeProductBuiltIn('Industrial lithium-ion battery pack', { selectedCategory: 'electronics-it' });
+  const result = generateGuidance(
+    input({
+      productName: 'Industrial lithium-ion battery pack',
+      productCategory: 'electronics-it',
+      productProfile: {
+        ...baseline,
+        attributes: { ...baseline.attributes, batteryForm: 'pack', batteryApplication: 'industrial-equipment', batteryChemistry: 'lithium-ion' },
+        attributeSources: {
+          batteryForm: 'inferred',
+          batteryApplication: 'user-confirmed',
+          batteryChemistry: 'user-confirmed',
+        },
+        missingInformation: [],
+      },
+    }),
+    CATALOGUE,
+  );
+  assert.equal(result.sufficient, false);
+  assert.deepEqual(result.schemes.map((item) => item.id), ['crs', 'product-certification']);
+  assert.ok(result.schemes.every((item) => item.evidenceClass === 'general-reference'));
+  assert.equal(result.standards.length, 0);
+  assert.ok(result.catalogueLimitations.some((line) => /does not include a verified record/i.test(line)));
+  assert.ok(result.insufficientReasons.some((line) => /No product-specific certification route is established/i.test(line)));
+});
+
+test('wrong category gold necklace uses product facts for Hallmarking instead of category routes', () => {
+  const result = generateGuidance(
+    input({ productName: 'Gold necklace', productCategory: 'electrical-equipment' }),
+    CATALOGUE,
+  );
+  assert.deepEqual(result.schemes.map((item) => item.id), ['hallmarking']);
+  assert.equal(result.schemes[0].evidenceClass, 'evidence-supported');
+  assert.ok(result.standards.some((item) => item.standard.is_number === 'IS 1417:2016'));
+});
+
+test('every published catalogue category is explicitly mapped to a guidance category', () => {
+  assert.equal(CATALOGUE_CATEGORIES.length, 8);
+  assert.equal(CATALOGUE_CATEGORY_MAPPINGS.length, 8);
+  assert.deepEqual(
+    CATALOGUE_CATEGORY_MAPPINGS.map((item) => item.catalogueCategory).sort(),
+    [...CATALOGUE_CATEGORIES].sort(),
+  );
+  for (const mapping of CATALOGUE_CATEGORY_MAPPINGS) {
+    assert.ok(PRODUCT_CATEGORY_OPTIONS.some((option) => option.id === mapping.guidanceCategoryId));
+  }
+  for (const category of ['Industrial Equipment', 'Jewellery', 'Safety Products']) {
+    assert.ok(CATALOGUE_CATEGORY_MAPPINGS.some((item) => item.catalogueCategory === category));
+  }
 });
 
 test('gold jewellery manufacturer gets Hallmarking and only the jewellery catalogue record', () => {

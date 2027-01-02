@@ -1,6 +1,10 @@
 import type { ChatMessage, Citation, Conversation } from '../types';
 import { isSupportedLanguage } from '../data/languages';
 import { getSupabaseClient, getSupabasePublicConfig, supabaseConfigError } from './supabase';
+import {
+  serializeGuidanceContextInput,
+  type GuidanceChatContextInput,
+} from './icge/guidanceContext.ts';
 import { repairMojibake } from './textEncoding';
 import { isOriginalGuideNote, normalizeLegacyBrandText } from './brand';
 
@@ -224,11 +228,17 @@ export async function loadConversationsForUser(userId: string): Promise<ChatLoad
   }
 }
 
+function chatFunctionName(): string {
+  const configured = (import.meta.env.VITE_KB_CHAT_FUNCTION ?? '').trim();
+  return configured || 'kb-chat';
+}
+
 export async function sendChatMessage(input: {
   conversationId: string | null;
   standardId?: string | null;
   message: string;
   language: string;
+  guidanceContext?: GuidanceChatContextInput | null;
 }): Promise<ChatSendResult> {
   const client = getSupabaseClient();
   const config = getSupabasePublicConfig();
@@ -244,7 +254,7 @@ export async function sendChatMessage(input: {
 
   let response: Response;
   try {
-    response = await fetch(`${config.url}/functions/v1/kb-chat`, {
+    response = await fetch(`${config.url}/functions/v1/${chatFunctionName()}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -254,6 +264,9 @@ export async function sendChatMessage(input: {
       body: JSON.stringify({
         conversation_id: input.conversationId,
         ...(input.standardId ? { standard_id: input.standardId } : {}),
+        ...(input.guidanceContext
+          ? { guidance_context: serializeGuidanceContextInput(input.guidanceContext) }
+          : {}),
         message: input.message,
         language: input.language,
       }),

@@ -4,7 +4,7 @@ import { ChatStoreError } from './store-supabase.ts';
 import type { JsonObject, KbChatDeps } from './types.ts';
 import { isPlainObject, parseChatRequestBody } from './validation.ts';
 
-const MAX_BODY_BYTES = 16384;
+const MAX_BODY_BYTES = 24576;
 
 function normalizeOrigin(origin: string): string | null {
   try {
@@ -192,6 +192,7 @@ export function createKbChatHandler(deps: KbChatDeps): (req: Request) => Promise
         standardId: body.value.standardId,
         message: body.value.message,
         language: body.value.language,
+        guidanceContext: body.value.guidanceContext,
       });
 
       return respondJson(200, okBody(result as unknown as JsonObject), cors);

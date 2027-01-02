@@ -40,7 +40,7 @@ BIS SmartAssist aims to:
 - **Accounts and access control:** Email/password accounts through Supabase Auth. Profile roles are read from `public.profiles` under Row Level Security. Admin pages and Edge Function actions check the role on the server.
 - **AI Assistant:** Conversational answers in English, Hindi, Bengali, Marathi, Tamil, Telugu, Gujarati, Kannada, Malayalam, Punjabi, Odia and Urdu. Answers use retrieved passages and verified catalogue metadata only, show numbered citations, and add a fixed server-side disclaimer in the answer language. The assistant returns a clear insufficient-knowledge response when sources do not cover the question.
 - **Standards Search:** Searches the limited published catalogue by IS number, title, category or keyword across eight categories: Electronics & IT, Construction & Materials, Food Products, Electrical Equipment, Consumer Products, Jewellery, Industrial Equipment and Safety Products. Records can be saved and up to three can be compared on metadata alone.
-- **Certification Guidance:** A rule-based wizard covering Product Certification (ISI Mark), the Compulsory Registration Scheme (CRS), Hallmarking and limited Foreign Manufacturers Certification Scheme (FMCS) guidance. It shows potential routes, catalogue records to review, general steps, preparation checklists and official links. It does not decide compliance, fees, timelines or mandatory applicability. Sessions and checklist progress can be saved.
+- **Certification Guidance (ICGE):** The Intelligent Certification Guidance Engine combines a deterministic built-in product analyser, optional AI product understanding through the `kb-guidance` Edge Function, one unified product details and clarification panel, deterministic product-aware standards retrieval, evidence-classified certification routes and a compact tabbed result workspace. It covers Product Certification (ISI Mark), the Compulsory Registration Scheme (CRS), Hallmarking and limited Foreign Manufacturers Certification Scheme (FMCS) guidance. Sessions, preparation roadmaps and checklists can be saved, reopened and deleted. It does not decide compliance, fees, timelines or mandatory applicability.
 - **Industry Guides:** Six broad industry views (Electronics & IT, Construction & Materials, Food Products, Electrical Equipment, Consumer Products, and Jewellery & Precious Metals) with live catalogue matches, potential routes, preparation steps and official BIS links.
 - **BIS Services:** A directory of official BIS services and portals with preparation links. BIS SmartAssist does not submit applications or complaints.
 - **Global appearance:** Light, Dark and System themes cover every page, with a shared navy-blue visual identity. The choice is saved in `localStorage`, defaults to the device appearance, follows OS changes in System mode, and is applied before first paint to avoid theme flashes. A compact toggle is available in the shared headers and navigation, and Profile & Settings includes a full Appearance control.
@@ -89,10 +89,17 @@ Browser (React + TypeScript SPA)
   |-- POST /functions/v1/kb-chat ------> kb-chat Edge Function
   |                                        |-- verifies user token in code
   |                                        |-- local intent handling
+  |                                        |-- optional saved guidance context (ownership checked)
   |                                        |-- Gemini query embedding
   |                                        |-- pgvector search RPC
   |                                        |-- Gemini grounded answer
   |                                        +-- saves messages via atomic RPC
+  |
+  |-- POST /functions/v1/kb-guidance --> kb-guidance Edge Function
+  |                                        |-- verifies user token in code
+  |                                        |-- strict request validation
+  |                                        |-- Gemini product analysis
+  |                                        +-- validates AI output against controlled values
   |
   +-- POST /functions/v1/kb-admin -----> kb-admin Edge Function
                                            |-- verifies user token + profiles.role = admin
@@ -110,6 +117,27 @@ Server-to-server Edge Functions:
     reads pending chunks and stores Gemini embeddings through a service-role RPC
 ```
 
+### Intelligent Certification Guidance Engine (ICGE)
+
+The ICGE lives in shared pure TypeScript under `src/lib/icge/` so the same rules run in the browser and in the Edge Functions:
+
+- **Product understanding (`productProfile.ts`):** controlled product families, seven internal `ProductCategoryId` values, an attribute taxonomy, a deterministic built-in analyser, strict validation of AI output and prompt-injection stripping. All eight catalogue categories are explicitly mapped through `CATALOGUE_CATEGORIES` and `CATALOGUE_CATEGORY_MAPPINGS`; Industrial Equipment and Safety Products map to the `consumer-products` guidance category, and product-aware retrieval still reaches their records. A recognised product family keeps its deterministic category when AI suggests a different one.
+- **AI product understanding (`kb-guidance`):** optional Edge Function that returns validated attribute suggestions for a product description. The browser labels AI suggestions as **Inferred — confirm or edit**. If the function is unavailable, the built-in analyser still works and the manual wizard stays fully usable.
+- **Unified clarification (`clarifications.ts`):** one field per attribute key, with `profile.attributes` as the single source of truth. User answers are stored on the profile and are not asked again.
+- **Retrieval and ranking (`icge/retrieval.ts`):** deterministic product-aware retrieval, described below.
+- **Routes and roadmap (`certificationGuidance.ts`, `icge/roadmap.ts`):** routes carry an evidence class (`evidence-supported`, `conditional` or `general-reference`); a broad category alone never creates a product-specific route. Checklist items are tracked per saved session.
+- **Result workspace (`src/components/certification/GuidanceResultWorkspace.tsx`):** one compact tabbed card with Overview, Certification routes, Relevant standards, Preparation roadmap and Official references and limitations, with keyboard-accessible tabs and confirmation items shown once at the top.
+- **Contextual Ask AI (`guidanceContext.ts`, `kb-chat/guidance.ts`):** a user can ask about a current guidance session from the Assistant. The client sends only the session id; the server verifies ownership, loads the saved session and adds bounded context. A follow-up keeps the context. Starting an independent chat clears it.
+
+#### Retrieval methodology
+
+Catalogue ranking is **deterministic product-aware retrieval**, not catalogue vector search. The standards catalogue is not embedded and no similarity search runs on it. Vector search with pgvector is used only for knowledge base guide chunks in `kb-chat`.
+
+1. The built-in analyser extracts product family, category, attributes and missing information from the description. AI, when available, can refine the profile, but every value is validated against controlled lists and cannot add standards, routes, thresholds or legal conclusions.
+2. Candidate standards are loaded from all published catalogue records, not only the selected broad category, so a relevant record is reachable even when the user picks a less precise category.
+3. Deterministic token, keyword and confirmed-attribute matching scores each candidate against the product profile and standard metadata. The category match adds a small boost only; a category match alone never returns a record, and unrelated records stay excluded.
+4. Results show the reason and matching attributes, with a relevance label of **Strong match**, **Conditional match** or **Related reference**. These labels describe retrieval relevance only and do not show that a standard applies to the product.
+
 ### Database objects
 
 The migrations under `supabase/migrations/` create and extend:
@@ -124,12 +152,12 @@ All knowledge tables are default-deny for browser roles. The Edge Functions use 
 
 ### RAG workflow
 
-1. The browser sends the question, selected language and optional conversation/standard id to `kb-chat` with the user's access token.
+1. The browser sends the question, selected language, optional conversation/standard id and optional `guidance_context` (saved guidance session id) to `kb-chat` with the user's access token.
 2. `kb-chat` validates the token, body and language, and handles simple greetings or clearly out-of-scope chat with local rules.
 3. The question is normalized. Lightweight multilingual topic rules add English expansion terms and can limit retrieval to matching original guide paths. No extra model call is used for this step.
 4. The Gemini embedding model embeds the query as a 768-dimension vector.
 5. The `kb_vector_search_v1` RPC runs cosine similarity search over embedded chunks for the latest document versions. Only approved real sources, approved original guides and (when explicitly enabled) labelled synthetic test documents are candidates.
-6. If a catalogue record is selected, its verified metadata is included as a separate guarded source block.
+6. If a catalogue record is selected, its verified metadata is included as a separate guarded source block. If saved guidance context is supplied, `kb-chat` verifies that the session belongs to the user and adds bounded, server-built guidance context; no client-supplied product profile is trusted.
 7. Retrieved chunks from each document are grouped into numbered sources. A strict system instruction tells the model to use only those sources, cite factual claims with source numbers, never invent requirements or fees, and return the `INSUFFICIENT_KNOWLEDGE` sentinel when the sources do not answer the question.
 8. The server checks the sentinel, removes stray model tags and model-written disclaimer blocks, strips citations from non-factual closing text, removes uncited regulatory sentences and stray characters from unrelated scripts, builds the citation list from the source numbers used, and appends one fixed disclaimer footer in the answer language with no citation markers.
 9. The question and answer are saved atomically through the `kb_chat_append_messages_v1` RPC and returned to the browser with citations.
@@ -157,6 +185,7 @@ All knowledge tables are default-deny for browser roles. The Edge Functions use 
 │   ├── components/
 │   │   ├── assistant/                # Chat message, history and sources panels
 │   │   ├── auth/                     # Route guards and sign-out
+│   │   ├── certification/            # ICGE tabbed result workspace
 │   │   ├── brand/                    # Logo
 │   │   ├── knowledge/                # Knowledge base admin panels
 │   │   ├── landing/                  # Landing preview
@@ -178,8 +207,9 @@ All knowledge tables are default-deny for browser roles. The Edge Functions use 
 │   ├── functions/
 │   │   ├── _shared/gemini.ts         # Shared Gemini REST client
 │   │   ├── kb-admin/                 # Admin API, validation, operations, Supabase store, tests
-│   │   ├── kb-chat/                  # Chat handler, RAG, retrieval, intents, Supabase store, tests
+│   │   ├── kb-chat/                  # Chat handler, RAG, retrieval, intents, guidance context, Supabase store, tests
 │   │   ├── kb-embed/                 # Embedding worker, handler, Supabase store, tests
+│   │   ├── kb-guidance/              # AI product understanding handler, analysis, validation, tests
 │   │   └── kb-ingest/                # Worker, extraction, chunking, robots, safe fetch, tests
 │   ├── migrations/                   # Ordered SQL migrations (baseline + feature migrations)
 │   └── rollback/                     # Rollback SQL for selected migrations
@@ -270,10 +300,10 @@ Set these secrets in the Supabase project (never commit real values):
 | `KB_INGEST_ENABLED` | `true` only for approved manual ingestion batches; default `false` |
 | `KB_CHAT_INCLUDE_SYNTHETIC` | `true` only for test documents; default `false` |
 
-Deploy the four functions from the source directories:
+Deploy the five functions from the source directories:
 
 ```bash
-supabase functions deploy kb-admin kb-chat kb-ingest kb-embed
+supabase functions deploy kb-admin kb-chat kb-guidance kb-ingest kb-embed
 ```
 
 `supabase/config.toml` sets `verify_jwt = false` at the gateway because each function performs its own token/secret check. Do not remove those in-function checks. `npm run build:functions` can also produce single-file bundles for dashboard deployment; generated bundles are ignored by Git.
@@ -322,6 +352,8 @@ All example values are placeholders in [`.env.example`](.env.example).
 | `KB_INGEST_ENABLED` | `false` | Gates live ingestion and manual run dispatch |
 | `KB_CHAT_INCLUDE_SYNTHETIC` | `false` | Excludes labelled synthetic test documents from chat |
 
+For a preview-only frontend build, the optional variables `VITE_KB_CHAT_FUNCTION` and `VITE_KB_GUIDANCE_FUNCTION` can point to preview Edge Function slugs. Leave them unset for production so the canonical `kb-chat` and `kb-guidance` functions are used.
+
 Optional tuning variables are documented in `.env.example`.
 
 ## Testing
@@ -332,13 +364,15 @@ Run the checks from the project root:
 # TypeScript checks
 npm run typecheck
 npm run typecheck:kb-chat
+npm run typecheck:kb-guidance
 npm run typecheck:kb-ingest
 npm run typecheck:kb-admin
 npm run typecheck:kb-embed
 
 # Unit tests (mocked/in-memory; no live services)
-npm run test:guidance   # includes theme preference and mobile navigation regression tests
-npm run test:kb-chat
+npm run test:guidance     # ICGE product profile, retrieval, routes, roadmap, theme and navigation tests
+npm run test:kb-chat      # RAG, intent, guidance context and ownership tests
+npm run test:kb-guidance  # AI product understanding validation and fallback tests
 npm run test:kb-ingest
 npm run test:kb-admin
 npm run test:kb-embed
@@ -369,7 +403,7 @@ Both deployments use the existing Supabase backend. Deployment secrets are not i
 - **Hosting:** The primary site is hosted on Vercel.
 - **GitHub integration:** The Vercel project is connected to the `Krish00i7/bis-smartassist` GitHub repository. Updates pushed to `main` are deployed to production.
 - **Frontend build:** Vercel builds the Vite frontend with `npm run build` and serves the `dist` output. `vercel.json` rewrites all routes to `index.html` so client-side routes work on refresh and direct links.
-- **Backend:** The deployed frontend connects to the existing Supabase backend for Postgres with Row Level Security, Supabase Auth and the four Edge Functions. No separate application server is used.
+- **Backend:** The deployed frontend connects to the existing Supabase backend for Postgres with Row Level Security, Supabase Auth and the five Edge Functions (`kb-admin`, `kb-chat`, `kb-guidance`, `kb-embed`, `kb-ingest`). No separate application server is used.
 - **Frontend environment variables:** Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Vercel project settings. Never add service-role keys, Gemini keys or worker secrets to `VITE_` variables.
 - **Fallback:** The Freebuff Sites deployment is preserved as a fallback environment.
 
@@ -377,7 +411,7 @@ Both deployments use the existing Supabase backend. Deployment secrets are not i
 
 - BIS SmartAssist is an **independent academic project** created by **Krishnakumar M**. It is **not affiliated with or endorsed by the Bureau of Indian Standards (BIS)**.
 - The standards catalogue is a **limited verified subset**, not the complete BIS database. Catalogue publication only shows visibility in this application; always open the official BIS link for the full standard, amendments and current lifecycle status.
-- Certification guidance and industry guides are **educational**, do not decide legal compliance or mandatory applicability, and do not state fees or timelines. Check current Quality Control Orders, notifications, scheme pages and official BIS contacts before acting.
+- Certification guidance and industry guides are **educational**, do not decide legal compliance or mandatory applicability, and do not state fees or timelines. ICGE relevance labels (Strong match, Conditional match, Related reference) and route evidence classes describe retrieval relevance and evidence strength only; they do not state that a standard applies to a product. Check current Quality Control Orders, notifications, scheme pages and official BIS contacts before acting.
 - The AI Assistant answers only from its configured knowledge sources. It can be incomplete or wrong; verify important facts on official BIS pages.
 - BIS website content is included only when the deployment operator has recorded and verified the required permission evidence. No official BIS content, collected pages, embeddings or private permission records are shipped in this repository.
 - Do not commit `.env.local`, `.env` files, API keys, service-role keys, worker secrets, database dumps, personal data, screenshots or internal logs.

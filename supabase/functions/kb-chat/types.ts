@@ -101,13 +101,27 @@ export interface SearchChunksInput {
   topicPaths?: string[];
 }
 
+export interface GuidanceSessionRow {
+  id: string;
+  product_name: string;
+  product_category: string;
+  entity_role: string;
+  intended_market: string;
+  certification_status: string;
+  result: unknown;
+}
+
 export interface KbChatStore {
   getConversationForUser(conversationId: string, userId: string): Promise<ConversationRow | null>;
   getPublishedStandardById(standardId: string): Promise<CatalogueStandardRow | null>;
+  getGuidanceSessionForUser(sessionId: string, userId: string): Promise<GuidanceSessionRow | null>;
+  listPublishedStandards(limit: number): Promise<CatalogueStandardRow[]>;
   listRecentMessages(conversationId: string, limit: number): Promise<MessageRow[]>;
   searchChunks(input: SearchChunksInput): Promise<RetrievedChunk[]>;
   appendChat(input: AppendChatInput): Promise<AppendChatResult>;
 }
+
+export type { GuidanceChatContextInput } from '../../../src/lib/icge/guidanceContext.ts';
 
 export interface GeminiPort {
   readonly embeddingModel: string;

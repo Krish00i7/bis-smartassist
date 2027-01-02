@@ -1,3 +1,8 @@
+import {
+  parseGuidanceContextInput,
+  type GuidanceChatContextInput,
+} from '../../../src/lib/icge/guidanceContext.ts';
+
 export const SUPPORTED_LANGUAGES: Record<string, { name: string; native: string }> = {
   en: { name: 'English', native: 'English' },
   hi: { name: 'Hindi', native: 'हिन्दी' },
@@ -123,6 +128,7 @@ export interface ChatRequestBody {
   standardId: string | null;
   message: string;
   language: string;
+  guidanceContext: GuidanceChatContextInput | null;
 }
 
 export type ChatBodyResult =
@@ -139,7 +145,8 @@ export function parseChatRequestBody(input: unknown): ChatBodyResult {
       key !== 'conversation_id' &&
       key !== 'standard_id' &&
       key !== 'message' &&
-      key !== 'language'
+      key !== 'language' &&
+      key !== 'guidance_context'
     ) {
       return { ok: false, code: 'INVALID_PAYLOAD', message: 'The request contains an unsupported field.' };
     }
@@ -184,5 +191,14 @@ export function parseChatRequestBody(input: unknown): ChatBodyResult {
     language = input.language;
   }
 
-  return { ok: true, value: { conversationId, standardId, message, language } };
+  let guidanceContext: GuidanceChatContextInput | null = null;
+  if (Object.prototype.hasOwnProperty.call(input, 'guidance_context') && input.guidance_context !== null && input.guidance_context !== undefined) {
+    const parsedContext = parseGuidanceContextInput(input.guidance_context);
+    if (!parsedContext.ok) {
+      return { ok: false, code: parsedContext.code, message: parsedContext.message };
+    }
+    guidanceContext = parsedContext.value;
+  }
+
+  return { ok: true, value: { conversationId, standardId, message, language, guidanceContext } };
 }

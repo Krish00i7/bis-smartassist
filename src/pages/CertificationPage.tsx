@@ -1,30 +1,25 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
   BadgeCheck,
-  BookOpen,
   Check,
-  CheckCircle2,
   ExternalLink,
-  FileText,
-  Info,
   Loader2,
   RefreshCw,
   RotateCcw,
-  Save,
   Sparkles,
   Trash2,
 } from 'lucide-react';
 import { PageHeader } from '../components/ui/PageHeader';
+import { GuidanceResultWorkspace } from '../components/certification/GuidanceResultWorkspace';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { Button, buttonClasses } from '../components/ui/Button';
 import { Notice } from '../components/ui/Notice';
 import { useAuth } from '../context/AuthContext';
 import { usePublishedStandards } from '../hooks/usePublishedStandards';
-import { formatVerifiedDate, STANDARD_STATUS_LABELS } from '../lib/standardsCatalogue';
 import {
   ALL_GUIDANCE_NEEDS,
   CERTIFICATION_STATUS_OPTIONS,
@@ -35,9 +30,6 @@ import {
   checklistProgressCount,
   emptyGuidanceInput,
   generateGuidance,
-  labelForCertificationStatus,
-  labelForEntityRole,
-  labelForIntendedMarket,
   labelForProductCategory,
   validateGuidanceStep,
   wantsGuidanceNeed,
@@ -49,6 +41,24 @@ import {
   type IntendedMarket,
   type ProductCategoryId,
 } from '../lib/certificationGuidance';
+import {
+  analyzeProductBuiltIn,
+  attributeDefinition,
+  type AttributeKey,
+  type ProductProfile,
+} from '../lib/icge/productProfile.ts';
+import {
+  attributeOptions,
+  generateClarificationQuestions,
+  setProfileAttribute,
+  type ClarificationQuestion,
+} from '../lib/icge/clarifications.ts';
+import { roadmapWithProgress } from '../lib/icge/roadmap.ts';
+import { analyzeProductWithAi } from '../lib/guidanceAi';
+import {
+  buildGuidanceAssistantEnvelope,
+  storeGuidanceAssistantEnvelope,
+} from '../lib/guidanceBridge';
 import {
   deleteGuidanceSession,
   listGuidanceSessionsForUser,
@@ -63,10 +73,18 @@ const INPUT_CLASS =
   'h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-ink shadow-sm shadow-black/[0.02] transition placeholder:text-ink-subtle focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10';
 
 const WIZARD_STEPS: { number: 1 | 2 | 3; title: string; helper: string }[] = [
-  { number: 1, title: 'Product', helper: 'Name and broad area' },
+  { number: 1, title: 'Product', helper: 'Describe, classify and confirm' },
   { number: 2, title: 'Role & market', helper: 'Who you are and where you sell' },
   { number: 3, title: 'Status & needs', helper: 'What you already have and need' },
 ];
+
+const CONFIDENCE_LABELS: Record<ProductProfile['confidence'], string> = {
+  high: 'High',
+  medium: 'Medium',
+  low: 'Low',
+};
+
+type GuidanceResultTab = 'overview' | 'routes' | 'standards' | 'roadmap' | 'references';
 
 function formatSessionDate(value: string): string {
   const date = new Date(value);
@@ -74,56 +92,24 @@ function formatSessionDate(value: string): string {
   return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-function assistantHrefForResult(form: GuidanceInput): string {
-  const prompt = `Using BIS SmartAssist's original guides, explain the general BIS process for a product in this broad category: ${labelForProductCategory(
-    form.productCategory,
-  )}. My role is: ${labelForEntityRole(form.entityRole)}. Intended market: ${labelForIntendedMarket(
-    form.intendedMarket,
-  )}. Existing certification status: ${labelForCertificationStatus(
-    form.certificationStatus,
-  )}. Do not decide legal compliance. Tell me what I should confirm with BIS.`;
-  return `/app/assistant?q=${encodeURIComponent(prompt)}`;
-}
-
-function assistantHrefForStandard(standard: {
-  id: string;
-  is_number: string;
-  title: string;
-}): string {
-  const prompt = `Explain ${standard.is_number} (${standard.title}) using its verified catalogue record and the BIS SmartAssist guides. Do not invent technical requirements. Remind me to check the official BIS page.`;
-  return `/app/assistant?q=${encodeURIComponent(prompt)}&standardId=${encodeURIComponent(standard.id)}`;
-}
-
-function Section({
-  icon: Icon,
-  title,
-  description,
-  children,
-}: {
-  icon: typeof BadgeCheck;
-  title: string;
-  description?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section>
-      <div className="flex items-start gap-3">
-        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-accent ring-1 ring-brand-soft-line">
-          <Icon className="h-4 w-4" aria-hidden="true" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h3 className="font-display text-base font-bold text-ink">{title}</h3>
-          {description ? <p className="mt-1 text-xs leading-relaxed text-ink-muted">{description}</p> : null}
-        </div>
-      </div>
-      <div className="mt-4">{children}</div>
-    </section>
-  );
+function profileAttributeKeys(profile: ProductProfile, questions: ClarificationQuestion[]): AttributeKey[] {
+  const keys: AttributeKey[] = [];
+  for (const key of Object.keys(profile.attributes) as AttributeKey[]) {
+    if (!keys.includes(key)) keys.push(key);
+  }
+  for (const key of profile.missingInformation) {
+    if (!keys.includes(key)) keys.push(key);
+  }
+  for (const question of questions) {
+    if (!keys.includes(question.attributeKey)) keys.push(question.attributeKey);
+  }
+  return keys;
 }
 
 export function CertificationPage() {
   const { user } = useAuth();
   const userId = user?.id ?? null;
+  const navigate = useNavigate();
   const { standards, loading: catalogueLoading, error: catalogueError, reload: reloadCatalogue } =
     usePublishedStandards();
   const [searchParams] = useSearchParams();
@@ -143,6 +129,16 @@ export function CertificationPage() {
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [checklistProgress, setChecklistProgress] = useState<Record<string, boolean>>({});
   const [progressError, setProgressError] = useState<string | null>(null);
+
+  const [profile, setProfile] = useState<ProductProfile | null>(null);
+  const questions = useMemo<ClarificationQuestion[]>(
+    () => (profile ? generateClarificationQuestions(profile) : []),
+    [profile],
+  );
+  const [categoryConfirmed, setCategoryConfirmed] = useState(Boolean(preselectedCategory));
+  const [activeTab, setActiveTab] = useState<GuidanceResultTab>('overview');
+  const [analysisLoading, setAnalysisLoading] = useState(false);
+  const [analysisNotice, setAnalysisNotice] = useState<{ tone: 'info' | 'sample'; text: string } | null>(null);
 
   const [sessions, setSessions] = useState<GuidanceSessionRow[]>([]);
   const [sessionsLoading, setSessionsLoading] = useState(true);
@@ -205,10 +201,95 @@ export function CertificationPage() {
     };
   }, [userId, sessionsTick]);
 
+  useEffect(() => {
+    setForm((previous) => ({ ...previous, productProfile: profile }));
+  }, [profile]);
+
   function updateField<K extends keyof GuidanceInput>(key: K, value: GuidanceInput[K]) {
     setForm((previous) => ({ ...previous, [key]: value }));
     setStepError(null);
     setSaveMessage(null);
+  }
+
+  function resetAnalysis() {
+    setProfile(null);
+    setAnalysisNotice(null);
+    setForm((previous) => ({ ...previous, productProfile: null }));
+  }
+
+  function handleProductNameChange(value: string) {
+    updateField('productName', value);
+    if (profile || questions.length > 0 || analysisNotice) resetAnalysis();
+  }
+
+  function handleCategorySelect(value: ProductCategoryId) {
+    updateField('productCategory', value);
+    setCategoryConfirmed(true);
+  }
+
+  function handleUseSuggestedCategory(suggested: ProductCategoryId) {
+    updateField('productCategory', suggested);
+    setCategoryConfirmed(true);
+    setProfile((previous) => (previous ? { ...previous, suggestedCategory: suggested } : previous));
+  }
+
+  function applyProfile(next: ProductProfile | null) {
+    setProfile(next);
+    setForm((previous) => ({ ...previous, productProfile: next }));
+  }
+
+  async function handleAnalyzeProduct() {
+    if (analysisLoading) return;
+    const description = form.productName.trim();
+    if (description.length < 2) {
+      setStepError('Enter a product name or a short product description with at least 2 characters.');
+      return;
+    }
+    setStepError(null);
+    setSaveMessage(null);
+    const builtIn = analyzeProductBuiltIn(description, { selectedCategory: form.productCategory });
+    applyProfile(builtIn);
+    setAnalysisLoading(true);
+    setAnalysisNotice({ tone: 'info', text: 'Analysing the product description. Built-in product understanding is shown first…' });
+    const ai = await analyzeProductWithAi(description, form.productCategory);
+    setAnalysisLoading(false);
+    if (ai.ok) {
+      const preservedAttributes: Partial<Record<AttributeKey, string>> = {};
+      const preservedSources: Partial<Record<AttributeKey, 'user-confirmed'>> = {};
+      if (profile) {
+        for (const key of Object.keys(profile.attributes) as AttributeKey[]) {
+          if (profile.attributeSources[key] === 'user-confirmed' && profile.attributes[key]) {
+            preservedAttributes[key] = profile.attributes[key];
+            preservedSources[key] = 'user-confirmed';
+          }
+        }
+      }
+      const merged: ProductProfile = {
+        ...ai.profile,
+        description,
+        attributes: { ...ai.profile.attributes, ...preservedAttributes },
+        attributeSources: { ...ai.profile.attributeSources, ...preservedSources },
+      };
+      setProfile(merged);
+      setForm((previous) => ({ ...previous, productProfile: merged }));
+      setAnalysisNotice({
+        tone: 'info',
+        text: 'AI product understanding applied. Check the suggested category, inferred attributes and questions before you continue.',
+      });
+    } else {
+      setAnalysisNotice({
+        tone: 'sample',
+        text: `${ai.message} Built-in product understanding is shown. The manual wizard is fully available.`,
+      });
+    }
+  }
+
+  function handleAttributeChange(key: AttributeKey, value: string) {
+    if (!profile) return;
+    const next = setProfileAttribute(profile, key, value === '' ? null : value);
+    setProfile(next);
+    setForm((previous) => ({ ...previous, productProfile: next }));
+    setStepError(null);
   }
 
   function toggleNeed(need: GuidanceNeed) {
@@ -231,6 +312,10 @@ export function CertificationPage() {
       return;
     }
     setStepError(null);
+    if (step === 1 && !profile) {
+      const builtIn = analyzeProductBuiltIn(form.productName, { selectedCategory: form.productCategory });
+      applyProfile(builtIn);
+    }
     if (step < 3) setStep((step + 1) as 2 | 3);
   }
 
@@ -246,13 +331,21 @@ export function CertificationPage() {
       return;
     }
     setStepError(null);
-    const generated = generateGuidance(form, standards);
+    const finalProfile =
+      profile ?? analyzeProductBuiltIn(form.productName, { selectedCategory: form.productCategory });
+    const generated = generateGuidance({ ...form, productProfile: finalProfile }, standards);
     setResult(generated);
+    setActiveTab('overview');
     setChecklistProgress({});
     setActiveSessionId(null);
     setSaveError(null);
     setSaveMessage(null);
     setProgressError(null);
+  }
+
+  function handleEditProduct() {
+    setStep(1);
+    setSaveMessage(null);
   }
 
   function handleStartOver() {
@@ -265,9 +358,17 @@ export function CertificationPage() {
     setSaveError(null);
     setSaveMessage(null);
     setProgressError(null);
+    setProfile(null);
+    setCategoryConfirmed(false);
+    setActiveTab('overview');
+    setAnalysisNotice(null);
+    setAnalysisLoading(false);
   }
 
   function handleOpenSession(session: GuidanceSessionRow) {
+    const savedProfile =
+      session.result.productProfile ??
+      analyzeProductBuiltIn(session.product_name, { selectedCategory: session.product_category });
     setForm({
       productName: session.product_name,
       productCategory: session.product_category,
@@ -276,8 +377,13 @@ export function CertificationPage() {
       certificationStatus: session.certification_status,
       guidanceNeeds:
         session.guidance_needs.length > 0 ? session.guidance_needs : [...ALL_GUIDANCE_NEEDS],
+      productProfile: savedProfile,
     });
+    setProfile(savedProfile);
+    setCategoryConfirmed(true);
+    setAnalysisNotice(null);
     setResult(session.result);
+    setActiveTab('overview');
     setChecklistProgress(session.checklist_progress);
     setActiveSessionId(session.id);
     setStep(3);
@@ -294,6 +400,7 @@ export function CertificationPage() {
     if (!match) return;
     autoOpenedSessionRef.current = requestedSessionId;
     handleOpenSession(match);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestedSessionId, sessions, sessionsLoading]);
 
   async function handleSave() {
@@ -356,19 +463,43 @@ export function CertificationPage() {
     }
   }
 
+  function handleAskAi(question: string, selectedStandardId?: string | null) {
+    if (!result) return;
+    const envelope = buildGuidanceAssistantEnvelope({
+      form,
+      result,
+      sessionId: activeSessionId,
+      categoryConfirmed,
+      selectedStandardId: selectedStandardId ?? null,
+    });
+    const nonce = storeGuidanceAssistantEnvelope(envelope);
+    const params = new URLSearchParams({ guidance: nonce, q: question });
+    if (selectedStandardId) params.set('standardId', selectedStandardId);
+    navigate(`/app/assistant?${params.toString()}`, { state: { guidanceContext: envelope } });
+  }
+
   const showSchemes = wantsGuidanceNeed(form.guidanceNeeds, 'schemes');
   const showStandards = wantsGuidanceNeed(form.guidanceNeeds, 'standards');
   const showSteps = wantsGuidanceNeed(form.guidanceNeeds, 'steps');
   const showDocuments = wantsGuidanceNeed(form.guidanceNeeds, 'documents');
   const showLinks = wantsGuidanceNeed(form.guidanceNeeds, 'links');
   const checkedCount = result ? checklistProgressCount(result.checklist, checklistProgress) : 0;
+  const resultProfile = result ? (result.productProfile ?? profile) : profile;
+  const roadmap = result?.roadmap ? roadmapWithProgress(result.roadmap, checklistProgress) : null;
+  const suggestedCategory = profile?.suggestedCategory ?? null;
+  const categoryDiffers =
+    Boolean(profile) &&
+    suggestedCategory !== null &&
+    suggestedCategory !== 'other-unsure' &&
+    suggestedCategory !== form.productCategory;
+  const attributeKeys = profile ? profileAttributeKeys(profile, questions) : [];
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <PageHeader
         eyebrow="Guidance"
         title="Certification Guidance"
-        description="Use a short guided wizard to see potential BIS routes, catalogue standards to review, general steps, and a preparation checklist."
+        description="Describe your product. BIS SmartAssist understands the product, asks only useful questions, finds relevant catalogue records and builds a preparation roadmap."
         actions={
           <a
             href={OFFICIAL_BIS_URL}
@@ -383,7 +514,7 @@ export function CertificationPage() {
 
       <Notice tone="info" title="General educational guidance — verify with BIS">
         Uses BIS SmartAssist original guides and the limited catalogue. It does not show fees or timelines or decide
-        compliance. Confirm current BIS rules for your exact product.
+        compliance, mandatory status or legal sufficiency. Confirm current BIS rules for your exact product.
       </Notice>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
@@ -446,21 +577,213 @@ export function CertificationPage() {
                 <>
                   <div>
                     <label htmlFor="guidance-product-name" className="text-sm font-semibold text-ink">
-                      Product name <span className="text-rose-500">*</span>
+                      Product name or short description <span className="text-rose-500">*</span>
                     </label>
                     <p className="mt-0.5 text-xs text-ink-muted">
-                      Use a short name. Do not include personal or confidential details.
+                      For example: Portable rechargeable lithium battery pack, stainless steel electric kettle, or
+                      gold jewellery manufacturing. Do not include personal or confidential details.
                     </p>
-                    <input
-                      id="guidance-product-name"
-                      type="text"
-                      value={form.productName}
-                      onChange={(event) => updateField('productName', event.target.value)}
-                      maxLength={200}
-                      placeholder="For example: Lithium battery pack"
-                      className={cn(INPUT_CLASS, 'mt-2')}
-                    />
+                    <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                      <input
+                        id="guidance-product-name"
+                        type="text"
+                        value={form.productName}
+                        onChange={(event) => handleProductNameChange(event.target.value)}
+                        maxLength={200}
+                        placeholder="For example: Lithium battery pack"
+                        className={cn(INPUT_CLASS, 'flex-1')}
+                      />
+                      <Button
+                        variant="secondary"
+                        onClick={() => void handleAnalyzeProduct()}
+                        disabled={analysisLoading || form.productName.trim().length < 2}
+                        className="shrink-0"
+                      >
+                        {analysisLoading ? (
+                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Sparkles className="h-4 w-4" aria-hidden="true" />
+                        )}
+                        {profile ? 'Analyse again' : 'Analyse product'}
+                      </Button>
+                    </div>
+                    <p className="mt-1.5 text-[11px] leading-relaxed text-ink-subtle">
+                      Analysis runs only when you select the button. It uses built-in rules first and AI when
+                      available. No request is sent while you type.
+                    </p>
                   </div>
+
+                  {analysisNotice ? (
+                    <Notice tone={analysisNotice.tone} title="Product analysis">
+                      {analysisNotice.text}
+                    </Notice>
+                  ) : null}
+
+                  {profile ? (
+                    <div className="space-y-4 rounded-xl border border-line bg-surface-muted/40 p-4" aria-live="polite">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-accent">
+                            Product classification suggestion
+                          </p>
+                          <p className="mt-1 font-display text-sm font-bold text-ink">
+                            {profile.normalizedName || form.productName}
+                          </p>
+                          <p className="mt-0.5 text-xs text-ink-muted">
+                            {profile.productType || 'Product type not classified'}
+                            {profile.subtype ? ` · ${profile.subtype}` : ''}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge tone="neutral">
+                            Confidence: {CONFIDENCE_LABELS[profile.confidence]}
+                          </Badge>
+                          <Badge tone={profile.source === 'ai' ? 'brand' : 'outline'}>
+                            {profile.source === 'ai' ? 'AI-assisted understanding' : 'Built-in understanding'}
+                          </Badge>
+                        </div>
+                      </div>
+
+                      <p className="text-xs leading-relaxed text-ink-soft">{profile.explanation}</p>
+
+                      <div className="rounded-xl border border-line bg-surface p-3.5">
+                        <p className="text-xs font-semibold text-ink">
+                          Suggested category:{' '}
+                          <span className="text-accent">{labelForProductCategory(profile.suggestedCategory)}</span>
+                        </p>
+                        <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
+                          Classification confidence is qualitative and does not show regulatory certainty or
+                          mandatory applicability.
+                        </p>
+                        {categoryDiffers || form.productCategory === 'other-unsure' ? (
+                          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                            <span className="text-[11px] text-ink-muted">
+                              Your current selection is {labelForProductCategory(form.productCategory)}.
+                            </span>
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => handleUseSuggestedCategory(profile.suggestedCategory)}
+                            >
+                              Use suggested category
+                            </Button>
+                          </div>
+                        ) : (
+                          <p className="mt-2 text-[11px] text-ink-subtle">
+                            Your selected category matches the suggestion. You can still change it below.
+                          </p>
+                        )}
+                      </div>
+
+                      {profile.ambiguity ? (
+                        <Notice tone="sample" title="More detail will improve the guidance">
+                          The description is too general to confirm a classification. Add the product type, material
+                          or intended use, or continue and select the category manually.
+                        </Notice>
+                      ) : null}
+
+                      <div className="rounded-xl border border-line bg-surface p-3.5">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-ink">Product details and clarification</p>
+                            <p className="mt-0.5 text-[11px] leading-relaxed text-ink-muted">
+                              One field per product attribute. Inferred values come from the description;
+                              confirmed values are your own answers. Unknown values stay unknown until you
+                              answer. Confirming a value updates this section immediately.
+                            </p>
+                          </div>
+                          <Badge tone={questions.length > 0 ? 'saffron' : 'success'}>
+                            {questions.length > 0
+                              ? `${questions.length} open question${questions.length === 1 ? '' : 's'} (max 4)`
+                              : 'No open questions'}
+                          </Badge>
+                        </div>
+                        {attributeKeys.length > 0 ? (
+                          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                            {attributeKeys.map((key) => {
+                              const value = profile.attributes[key] ?? '';
+                              const source = profile.attributeSources[key];
+                              const question = questions.find((item) => item.attributeKey === key) ?? null;
+                              const confirmed = source === 'user-confirmed' && value !== '';
+                              const unresolvedQuestion = question !== null || !value || value === 'not-sure';
+                              const options = question ? question.options : attributeOptions(key);
+                              const fieldLabel = question?.question ?? attributeDefinition(key)?.label ?? key;
+                              const fieldHelper =
+                                question?.helper ??
+                                'Review this inferred value. Confirm it, edit it or clear it if it is wrong.';
+                              const selectId = `guidance-attribute-${key}`;
+                              return (
+                                <div key={key} className="rounded-xl border border-line/80 bg-surface-muted/40 p-3">
+                                  <div className="flex flex-wrap items-start justify-between gap-2">
+                                    <label htmlFor={selectId} className="text-[11px] font-bold text-ink">
+                                      {fieldLabel}
+                                    </label>
+                                    <span
+                                      className={cn(
+                                        'text-[10px] font-semibold',
+                                        confirmed
+                                          ? 'text-success'
+                                          : unresolvedQuestion
+                                            ? 'text-warn-strong'
+                                            : 'text-ink-subtle',
+                                      )}
+                                    >
+                                      {confirmed
+                                        ? 'Confirmed by you'
+                                        : unresolvedQuestion
+                                          ? value === 'not-sure'
+                                            ? 'Not sure — needs confirmation'
+                                            : 'Unknown — needs your answer'
+                                          : 'Inferred — confirm or edit'}
+                                    </span>
+                                  </div>
+                                  <p className="mt-0.5 text-[11px] leading-relaxed text-ink-muted">{fieldHelper}</p>
+                                  <select
+                                    id={selectId}
+                                    value={value}
+                                    onChange={(event) => handleAttributeChange(key, event.target.value)}
+                                    className={cn(INPUT_CLASS, 'mt-2 h-10 text-xs')}
+                                  >
+                                    <option value="">Unknown / clear</option>
+                                    {options.map((option) => (
+                                      <option key={option.value} value={option.value}>
+                                        {option.label}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  {value ? (
+                                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                                      {!confirmed ? (
+                                        <button
+                                          type="button"
+                                          onClick={() => handleAttributeChange(key, value)}
+                                          className="rounded-lg border border-success-line bg-success-soft/60 px-2.5 py-1 text-[11px] font-semibold text-success transition hover:bg-success-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                                        >
+                                          Confirm value
+                                        </button>
+                                      ) : null}
+                                      <button
+                                        type="button"
+                                        onClick={() => handleAttributeChange(key, '')}
+                                        className="rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-ink-soft transition hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
+                                      >
+                                        Clear
+                                      </button>
+                                    </div>
+                                  ) : null}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <p className="mt-2 text-xs text-ink-muted">
+                            No product attributes are inferred yet. Add the product type or choose a value when a
+                            question appears.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ) : null}
 
                   <div>
                     <label htmlFor="guidance-product-category" className="text-sm font-semibold text-ink">
@@ -469,9 +792,7 @@ export function CertificationPage() {
                     <select
                       id="guidance-product-category"
                       value={form.productCategory}
-                      onChange={(event) =>
-                        updateField('productCategory', event.target.value as ProductCategoryId)
-                      }
+                      onChange={(event) => handleCategorySelect(event.target.value as ProductCategoryId)}
                       className={cn(INPUT_CLASS, 'mt-2')}
                     >
                       {PRODUCT_CATEGORY_OPTIONS.map((option) => (
@@ -488,9 +809,9 @@ export function CertificationPage() {
                   </div>
 
                   <div className="rounded-xl border border-dashed border-line bg-surface-muted/70 p-3.5 text-xs leading-relaxed text-ink-muted">
-                    <span className="font-semibold text-ink-soft">No guessing from a broad category.</span> A
-                    category only helps find general guidance and catalogue records to review. It does not decide
-                    that a scheme or standard applies to your product.
+                    <span className="font-semibold text-ink-soft">Your selection is always kept.</span> A suggested
+                    category is only an option to confirm or override. The category helps find guidance and
+                    catalogue records, while product terms and confirmed attributes drive retrieval relevance.
                   </div>
                 </>
               ) : null}
@@ -634,7 +955,7 @@ export function CertificationPage() {
                     </Notice>
                   ) : (
                     <p className="text-xs text-ink-muted">
-                      {standards.length} published catalogue records are available for broad category matching.
+                      {standards.length} published catalogue records are available for product-aware retrieval.
                     </p>
                   )}
                 </>
@@ -679,404 +1000,33 @@ export function CertificationPage() {
           </Card>
 
           {result ? (
-            <Card className="overflow-hidden">
-              <div className="border-b border-line-subtle bg-gradient-to-br from-surface via-surface to-brand-soft/40 p-5 sm:p-6">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
-                      Guidance result
-                    </p>
-                    <h2 className="mt-1 font-display text-xl font-extrabold tracking-tight text-ink">
-                      {form.productName.trim() || 'Product'} — certification guidance
-                    </h2>
-                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                      <Badge tone="neutral">{labelForProductCategory(form.productCategory)}</Badge>
-                      <Badge tone="neutral">{labelForEntityRole(form.entityRole)}</Badge>
-                      <Badge tone="neutral">{labelForIntendedMarket(form.intendedMarket)}</Badge>
-                      <Badge tone="neutral">{labelForCertificationStatus(form.certificationStatus)}</Badge>
-                    </div>
-                  </div>
-                  <Badge tone={result.sufficient ? 'success' : 'saffron'}>
-                    {result.sufficient
-                      ? `${result.schemes.length} potential route${result.schemes.length === 1 ? '' : 's'}`
-                      : 'Limited information'}
-                  </Badge>
-                </div>
-                <p className="mt-4 max-w-3xl text-sm leading-relaxed text-ink-soft">{result.summary}</p>
-
-                {!result.sufficient ? (
-                  <Notice
-                    tone="sample"
-                    title="Not enough verified information for a route"
-                    className="mt-4"
-                  >
-                    <ul className="list-disc space-y-1 pl-4">
-                      {result.insufficientReasons.map((reason) => (
-                        <li key={reason}>{reason}</li>
-                      ))}
-                    </ul>
-                  </Notice>
-                ) : null}
-              </div>
-
-              <div className="space-y-8 p-5 sm:p-6">
-                {showSchemes ? (
-                  <Section
-                    icon={BadgeCheck}
-                    title="Potentially applicable certification schemes"
-                    description="Routes supported by the verified guides for the information you gave."
-                  >
-                    {result.schemes.length === 0 ? (
-                      <p className="rounded-xl border border-dashed border-line bg-surface-muted/70 p-4 text-sm text-ink-muted">
-                        No scheme is shown because the verified guides do not support a route for this
-                        combination. Check the official BIS website or ask the AI Assistant for general
-                        information.
-                      </p>
-                    ) : (
-                      <ul className="space-y-3">
-                        {result.schemes.map((item) => (
-                          <li key={item.id} className="rounded-xl border border-line bg-surface p-4">
-                            <div className="flex flex-wrap items-start justify-between gap-2">
-                              <h4 className="font-display text-sm font-bold text-ink">{item.name}</h4>
-                              <Badge tone="saffron">Potentially relevant</Badge>
-                            </div>
-                            <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{item.why}</p>
-                            <p className="mt-2 text-xs text-ink-subtle">Source guide: {item.guideTitle}</p>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </Section>
-                ) : null}
-
-                {showStandards ? (
-                  <Section
-                    icon={BookOpen}
-                    title="Relevant catalogue standards to review"
-                    description="Records from the limited verified catalogue. A category match is only a starting point for review."
-                  >
-                    {result.standards.length === 0 ? (
-                      <div className="rounded-xl border border-dashed border-line bg-surface-muted/70 p-4 text-sm text-ink-muted">
-                        <p>
-                          No published catalogue record matched this broad category, or catalogue data was not
-                          available when guidance was generated.
-                        </p>
-                        <Link
-                          to="/app/standards"
-                          className="mt-2 inline-flex items-center gap-1.5 rounded text-sm font-semibold text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
-                        >
-                          Search the limited catalogue <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </Link>
-                      </div>
-                    ) : (
-                      <>
-                        <p className="mb-3 text-xs leading-relaxed text-ink-muted">{result.standardsNotice}</p>
-                        <ul className="space-y-3">
-                          {result.standards.map(({ standard, reason }) => (
-                            <li key={standard.id} className="rounded-xl border border-line bg-surface p-4">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="rounded-md bg-brand-600 px-2 py-1 font-mono text-[11px] font-bold text-white">
-                                  {standard.is_number}
-                                </span>
-                                <Badge tone="outline">{standard.publication_year}</Badge>
-                                <Badge
-                                  tone={standard.standard_status === 'published' ? 'success' : 'saffron'}
-                                >
-                                  {STANDARD_STATUS_LABELS[standard.standard_status]}
-                                </Badge>
-                              </div>
-                              <h4 className="mt-2 font-display text-sm font-bold text-ink">
-                                {standard.title}
-                              </h4>
-                              <p className="mt-1.5 text-xs leading-relaxed text-ink-soft">
-                                {standard.description}
-                              </p>
-                              <p className="mt-2 rounded-lg bg-surface-muted px-3 py-2 text-xs leading-relaxed text-ink-muted">
-                                {reason}
-                              </p>
-                              <p className="mt-2 text-[11px] text-ink-subtle">
-                                Last verified: {formatVerifiedDate(standard.last_verified_at)}. Lifecycle status
-                                recorded on the BIS portal; catalogue visibility is separate.
-                              </p>
-                              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold">
-                                <Link
-                                  to={`/app/standards/${standard.id}`}
-                                  className="rounded text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
-                                >
-                                  View details
-                                </Link>
-                                <a
-                                  href={standard.official_reference_url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 rounded text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
-                                >
-                                  Official BIS page <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                                </a>
-                                <Link
-                                  to={assistantHrefForStandard(standard)}
-                                  className="inline-flex items-center gap-1 rounded text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
-                                >
-                                  <Sparkles className="h-3 w-3" aria-hidden="true" /> Ask AI
-                                </Link>
-                              </div>
-                            </li>
-                          ))}
-                        </ul>
-                      </>
-                    )}
-                  </Section>
-                ) : null}
-
-                {showSteps ? (
-                  <Section
-                    icon={FileText}
-                    title="General application steps"
-                    description="General steps from the original guides. Confirm the current order, forms, and requirements on the official BIS pages."
-                  >
-                    {result.steps.length === 0 ? (
-                      <p className="rounded-xl border border-dashed border-line bg-surface-muted/70 p-4 text-sm text-ink-muted">
-                        No step list is shown because no supported route was identified.
-                      </p>
-                    ) : (
-                      <div className="space-y-5">
-                        {result.schemes.map((schemeItem) => {
-                          const schemeSteps = result.steps.filter(
-                            (item) => item.schemeId === schemeItem.id,
-                          );
-                          if (schemeSteps.length === 0) return null;
-                          return (
-                            <div key={schemeItem.id}>
-                              <h4 className="text-xs font-bold uppercase tracking-[0.12em] text-ink-subtle">
-                                {schemeItem.name}
-                              </h4>
-                              <ol className="mt-2.5 space-y-3">
-                                {schemeSteps.map((item, index) => (
-                                  <li key={item.id} className="flex items-start gap-3">
-                                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-soft text-[11px] font-bold text-accent ring-1 ring-brand-soft-line">
-                                      {index + 1}
-                                    </span>
-                                    <div className="min-w-0">
-                                      <p className="text-sm font-semibold text-ink">{item.title}</p>
-                                      <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
-                                        {item.detail}
-                                      </p>
-                                      <p className="mt-1 text-[11px] text-ink-subtle">
-                                        Source: {item.sourceGuide}
-                                      </p>
-                                    </div>
-                                  </li>
-                                ))}
-                              </ol>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </Section>
-                ) : null}
-
-                {showDocuments ? (
-                  <Section
-                    icon={CheckCircle2}
-                    title="Document preparation checklist"
-                    description="A personalised preparation checklist from the guides. It is not an official BIS document list. Confirm the current list on the official BIS pages."
-                  >
-                    {result.checklist.length === 0 ? (
-                      <p className="rounded-xl border border-dashed border-line bg-surface-muted/70 p-4 text-sm text-ink-muted">
-                        No checklist is shown because no supported route was identified.
-                      </p>
-                    ) : (
-                      <>
-                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-xs font-semibold text-ink-soft">
-                            {checkedCount} of {result.checklist.length} items checked
-                          </p>
-                          {activeSessionId ? (
-                            <span className="text-[11px] text-ink-subtle">
-                              Progress saves to your account.
-                            </span>
-                          ) : (
-                            <span className="text-[11px] text-ink-subtle">
-                              Save the session to keep progress across visits.
-                            </span>
-                          )}
-                        </div>
-                        <ul className="space-y-2.5">
-                          {result.checklist.map((item) => {
-                            const checked = Boolean(checklistProgress[item.id]);
-                            return (
-                              <li key={item.id}>
-                                <label
-                                  className={cn(
-                                    'flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition',
-                                    checked
-                                      ? 'border-success-line bg-success-soft/50'
-                                      : 'border-line bg-surface hover:border-line-strong',
-                                  )}
-                                >
-                                  <input
-                                    type="checkbox"
-                                    checked={checked}
-                                    onChange={() => handleToggleChecklist(item.id)}
-                                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-line-strong text-accent accent-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
-                                  />
-                                  <span className="min-w-0">
-                                    <span
-                                      className={cn(
-                                        'block text-sm font-semibold',
-                                        checked ? 'text-success' : 'text-ink',
-                                      )}
-                                    >
-                                      {item.label}
-                                    </span>
-                                    <span className="mt-0.5 block text-xs leading-relaxed text-ink-muted">
-                                      {item.detail}
-                                    </span>
-                                  </span>
-                                </label>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                        {progressError ? (
-                          <p role="alert" className="mt-3 text-xs font-medium text-danger">
-                            {progressError}
-                          </p>
-                        ) : null}
-                      </>
-                    )}
-                  </Section>
-                ) : null}
-
-                {showLinks ? (
-                  <Section
-                    icon={ExternalLink}
-                    title="Official BIS portals and reference links"
-                    description="Use these official pages to check current requirements, product lists, forms, fees, and contact details."
-                  >
-                    <ul className="grid gap-2.5 sm:grid-cols-2">
-                      {result.links.map((link) => (
-                        <li key={link.url}>
-                          <a
-                            href={link.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex h-full items-start gap-2.5 rounded-xl border border-line bg-surface p-3.5 transition hover:border-brand-soft-line hover:bg-brand-soft/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
-                          >
-                            <ExternalLink
-                              className="mt-0.5 h-4 w-4 shrink-0 text-accent"
-                              aria-hidden="true"
-                            />
-                            <span className="min-w-0">
-                              <span className="block text-xs font-bold text-ink">{link.label}</span>
-                              <span className="mt-0.5 block text-[11px] leading-snug text-ink-muted">
-                                {link.note}
-                              </span>
-                            </span>
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                    {result.guideReferences.length > 0 ? (
-                      <div className="mt-4 rounded-xl border border-dashed border-line bg-surface-muted/70 p-3.5">
-                        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-subtle">
-                          BIS SmartAssist original guides used
-                        </p>
-                        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
-                          {result.guideReferences.map((guide) => (
-                            <li key={guide.slug}>
-                              <a
-                                href={guide.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 rounded font-semibold text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
-                              >
-                                {guide.title} <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ) : null}
-                  </Section>
-                ) : null}
-
-                <Section
-                  icon={Info}
-                  title="Important limitations and items to confirm"
-                  description="These points always apply, even when optional sections are hidden."
-                >
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <div className="rounded-xl border border-warn-line/70 bg-warn-soft/50 p-4">
-                      <h4 className="text-xs font-bold uppercase tracking-[0.12em] text-warn-strong">
-                        Important limitations
-                      </h4>
-                      <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-ink-soft">
-                        {result.limitations.map((line) => (
-                          <li key={line} className="flex gap-2">
-                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-saffron-400" aria-hidden="true" />
-                            <span>{line}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                    <div className="rounded-xl border border-line bg-surface-muted/70 p-4">
-                      <h4 className="text-xs font-bold uppercase tracking-[0.12em] text-ink-muted">
-                        Confirm with official BIS sources
-                      </h4>
-                      <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-ink-soft">
-                        {result.confirmationItems.map((line) => (
-                          <li key={line} className="flex gap-2">
-                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-400" aria-hidden="true" />
-                            <span>{line}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                </Section>
-
-                <div className="space-y-3 border-t border-line-subtle pt-5">
-                  {saveError ? (
-                    <Notice tone="danger" title="Session not saved">
-                      {saveError}
-                    </Notice>
-                  ) : null}
-                  {saveMessage ? (
-                    <Notice tone="info" title="Guidance session">
-                      {saveMessage}
-                    </Notice>
-                  ) : null}
-                  <div className="flex flex-wrap items-center gap-2">
-                    {activeSessionId ? (
-                      <Badge tone="success" className="h-9 px-3 text-xs">
-                        <Check className="h-3.5 w-3.5" aria-hidden="true" /> Saved to your account
-                        {activeSession ? ` · ${formatSessionDate(activeSession.updated_at)}` : ''}
-                      </Badge>
-                    ) : (
-                      <Button onClick={() => void handleSave()} disabled={saving || !userId}>
-                        {saving ? (
-                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                        ) : (
-                          <Save className="h-4 w-4" aria-hidden="true" />
-                        )}
-                        Save guidance
-                      </Button>
-                    )}
-                    <Link to={assistantHrefForResult(form)} className={buttonClasses('soft', 'md')}>
-                      <Sparkles className="h-4 w-4" aria-hidden="true" /> Ask AI to explain
-                    </Link>
-                    <Button variant="secondary" onClick={handleStartOver}>
-                      <RotateCcw className="h-4 w-4" aria-hidden="true" /> Start over
-                    </Button>
-                  </div>
-                  {!userId ? (
-                    <p className="text-xs text-ink-muted">Sign in to save guidance sessions.</p>
-                  ) : null}
-                </div>
-              </div>
-            </Card>
+            <GuidanceResultWorkspace
+              form={form}
+              result={result}
+              resultProfile={resultProfile}
+              roadmap={roadmap}
+              activeTab={activeTab}
+              onTabChange={setActiveTab}
+              activeSessionId={activeSessionId}
+              activeSessionUpdatedAt={activeSession ? formatSessionDate(activeSession.updated_at) : null}
+              checklistProgress={checklistProgress}
+              progressError={progressError}
+              saveError={saveError}
+              saveMessage={saveMessage}
+              saving={saving}
+              userId={userId}
+              showSchemes={showSchemes}
+              showStandards={showStandards}
+              showSteps={showSteps}
+              showDocuments={showDocuments}
+              showLinks={showLinks}
+              checkedCount={checkedCount}
+              onSave={() => void handleSave()}
+              onAskAi={handleAskAi}
+              onEditProduct={handleEditProduct}
+              onStartOver={handleStartOver}
+              onToggleChecklist={handleToggleChecklist}
+            />
           ) : null}
         </div>
 
@@ -1111,7 +1061,7 @@ export function CertificationPage() {
                 <div className="rounded-xl border border-dashed border-line bg-surface-muted/70 p-4 text-xs leading-relaxed text-ink-muted">
                   No saved sessions yet. Generate guidance, then select{' '}
                   <span className="font-semibold text-ink-soft">Save guidance</span> to revisit it later and
-                  track checklist progress.
+                  track preparation progress.
                 </div>
               ) : (
                 <ul className="-my-1 divide-y divide-line-subtle">
@@ -1166,29 +1116,37 @@ export function CertificationPage() {
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-accent ring-1 ring-brand-soft-line">
               <BadgeCheck className="h-[18px] w-[18px]" aria-hidden="true" />
             </span>
-            <h2 className="mt-4 font-display text-base font-bold text-ink">What this wizard covers</h2>
+            <h2 className="mt-4 font-display text-base font-bold text-ink">How this guidance works</h2>
             <ul className="mt-3 space-y-2 text-xs leading-relaxed text-ink-soft">
               <li className="flex gap-2">
                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
-                Product Certification (ISI mark licence), including the overseas FMCS route where the guide
-                mentions it.
+                Product understanding suggests a category and attributes. You confirm or override them.
               </li>
               <li className="flex gap-2">
                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
-                Compulsory Registration Scheme (CRS) for notified electronics and IT goods.
+                Product-aware retrieval ranks verified catalogue records across all published categories and
+                excludes unrelated records.
               </li>
               <li className="flex gap-2">
                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
-                Hallmarking of gold and silver jewellery and artefacts.
+                Catalogue coverage: Construction &amp; Materials, Consumer Products, Electrical Equipment,
+                Electronics &amp; IT, Food Products, Industrial Equipment, Jewellery and Safety Products. All
+                eight published categories are searched; Safety Products and Industrial Equipment records are
+                mapped to the Consumer products guidance area.
+              </li>
+              <li className="flex gap-2">
+                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
+                Product Certification (ISI mark), CRS, Hallmarking and limited FMCS guidance come from the
+                original educational guides.
               </li>
             </ul>
             <a
-              href={OFFICIAL_BIS_URL}
+              href="https://standards.bis.gov.in/"
               target="_blank"
               rel="noopener noreferrer"
               className="mt-4 inline-flex items-center gap-1.5 rounded text-sm font-semibold text-accent hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
             >
-              Official BIS website <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              BIS Standards Portal <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </Card>
         </aside>

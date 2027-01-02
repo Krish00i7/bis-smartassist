@@ -16,3 +16,7 @@ verify_jwt = false
 # Milestone 5: server-to-server embedding worker. Requires x-kb-worker-secret in code.
 [functions.kb-embed]
 verify_jwt = false
+
+# Milestone 10: browser-facing AI product understanding. Validates the user token in code.
+[functions.kb-guidance]
+verify_jwt = false

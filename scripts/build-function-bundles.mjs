@@ -60,16 +60,39 @@ const targets = [
       '// Uses GEMINI_API_KEY from server-side secrets only. It is never sent to the browser.\n',
     files: [
       'supabase/functions/_shared/gemini.ts',
+      'src/lib/icge/productProfile.ts',
+      'src/lib/icge/retrieval.ts',
+      'src/lib/icge/roadmap.ts',
+      'src/lib/certificationGuidance.ts',
+      'src/lib/icge/guidanceContext.ts',
       'supabase/functions/kb-chat/types.ts',
       'supabase/functions/kb-chat/validation.ts',
       'supabase/functions/kb-chat/store-supabase.ts',
       'supabase/functions/kb-chat/intent.ts',
       'supabase/functions/kb-chat/retrieval.ts',
+      'supabase/functions/kb-chat/guidance.ts',
       'supabase/functions/kb-chat/rag.ts',
       'supabase/functions/kb-chat/handler.ts',
       'supabase/functions/kb-chat/index.ts',
     ],
     outputs: ['kb-chat-index.ts', 'supabase/functions/kb-chat/kb-chat-index.ts'],
+  },
+  {
+    name: 'kb-guidance',
+    header:
+      '// BIS SmartAssist kb-guidance Edge Function single-file bundle (Milestone 10).\n' +
+      '// Generated from the kb-guidance and shared ICGE source files. No local imports.\n' +
+      '// No embedded secrets. Gateway JWT verification is off; the function validates the token in code.\n' +
+      '// Uses GEMINI_API_KEY from server-side secrets only. It never reaches the browser.\n',
+    files: [
+      'supabase/functions/_shared/gemini.ts',
+      'src/lib/icge/productProfile.ts',
+      'supabase/functions/kb-guidance/validation.ts',
+      'supabase/functions/kb-guidance/analyze.ts',
+      'supabase/functions/kb-guidance/handler.ts',
+      'supabase/functions/kb-guidance/index.ts',
+    ],
+    outputs: ['kb-guidance-index.ts', 'supabase/functions/kb-guidance/kb-guidance-index.ts'],
   },
   {
     name: 'kb-embed',
@@ -106,6 +129,15 @@ function splitImportsAndBody(source) {
       const text = statement.join('\n');
       const isRelative = /from\s+['"]\.\.?\//.test(text) || /^import\s+['"]\.\.?\//.test(text);
       if (!isRelative) imports.push(text);
+      index += 1;
+      continue;
+    }
+    // Relative re-exports are resolved by concatenation; keep them out of the bundle.
+    if (/^export\s+(?:type\s+)?\{[^}]*\}\s+from\s+['"]\.\.?\//.test(line)) {
+      while (!line.includes(';') && index + 1 < lines.length) {
+        index += 1;
+        line = lines[index];
+      }
       index += 1;
       continue;
     }
